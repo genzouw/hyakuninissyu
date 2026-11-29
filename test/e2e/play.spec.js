@@ -11,6 +11,17 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+// Vue は捕捉した例外を app.config.errorHandler から console.error に出すだけで再送出しないため、
+// pageerror に加えて console の error も集める
+function collectErrors (page) {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  return errors
+}
+
 // 表示中の上の句から正解を引き、正解または不正解の選択肢を選んで次へ進む
 async function answerQuestion (page, { correct }) {
   const question = await page.locator('.main-container > p').textContent()
@@ -29,8 +40,7 @@ async function answerQuestion (page, { correct }) {
 }
 
 test('通常モード: 問題数の入力から結果画面まで遊べ、正解した歌が再読み込み後も図鑑に残る', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', (e) => pageErrors.push(e.message))
+  const errors = collectErrors(page)
 
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.getByLabel('もんだいのかず').fill('3')
@@ -49,12 +59,11 @@ test('通常モード: 問題数の入力から結果画面まで遊べ、正解
 
   await page.goto('/collection', { waitUntil: 'domcontentloaded' })
   await expect(page.getByText('2 / 100')).toBeVisible()
-  expect(pageErrors).toEqual([])
+  expect(errors).toEqual([])
 })
 
 test('デイリーチャレンジ: 全問正解すると結果が表示され、再訪時はクリア済みになる', async ({ page }) => {
-  const pageErrors = []
-  page.on('pageerror', (e) => pageErrors.push(e.message))
+  const errors = collectErrors(page)
   // 出題は日付で決まる。実行中に日付が変わって結果が揺れないよう固定する
   await page.clock.setFixedTime(new Date('2026-01-15T12:00:00+09:00'))
 
@@ -69,5 +78,5 @@ test('デイリーチャレンジ: 全問正解すると結果が表示され、
 
   await page.goto('/daily-challenge', { waitUntil: 'domcontentloaded' })
   await expect(page.getByText('今日のチャレンジクリア！')).toBeVisible()
-  expect(pageErrors).toEqual([])
+  expect(errors).toEqual([])
 })
