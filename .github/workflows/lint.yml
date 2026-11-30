@@ -220,7 +220,7 @@ jobs:
       - name: Install Playwright browsers
         run: bun x playwright install --with-deps chromium webkit
 
-      # pretest:e2e で本番ビルドを作り、dist を配信して全公開ルートを巡回する。
+      # pretest:e2e で本番ビルドを作り、dist を配信して全公開ルートの巡回とゲーム進行の操作をする。
       # 「ビルドは通るがブラウザで起動しない」破壊を Renovate の auto-merge 前に検知する (#482)。
       - name: Run E2E smoke
         env:
