@@ -63,6 +63,23 @@ export default [
     },
   },
   {
+    // 画面を離れた後も動き続けるタイマーを検出する。
+    // 後始末の記述の有無だけを見る構文検査で、全タイマーを解除しているかまでは判定しない。
+    files: ['src/**/*.vue'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'ExportDefaultDeclaration:not(:has(Property[key.name=/^(beforeUnmount|unmounted)$/])):not(:has(CallExpression[callee.name=/^on(BeforeUnmount|Unmounted|ScopeDispose)$/])) CallExpression[callee.name=/^(setTimeout|setInterval)$/]',
+          message: 'タイマーを使うコンポーネントは beforeUnmount でタイマーを解除してください。',
+        },
+        {
+          selector: 'ExpressionStatement > CallExpression[callee.name=/^(setTimeout|setInterval)$/]',
+          message: 'タイマーの ID を変数に保存し、beforeUnmount で解除してください。',
+        },
+      ],
+    },
+  },
+  {
     files: ['test/unit/**/*.{js,vue}'],
     ...pluginJest.configs['flat/recommended'],
     languageOptions: {

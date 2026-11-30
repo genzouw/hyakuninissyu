@@ -310,6 +310,7 @@ export default {
       winnerAnswerIndex: -1,
       transitionMessage: '',
       aiTimeout: null,
+      transitionTimeout: null, // 次の問題へ進むまでの待機タイマー
       currentRoundId: 0, // 各問題に一意のIDを割り当てて競合を防ぐ
 
       // カウントダウン
@@ -335,6 +336,12 @@ export default {
       }
       return delayMap[this.difficulty] || { min: 2250, max: 4500 }
     },
+  },
+  beforeUnmount () {
+    // 画面を離れた後に、読み上げや結果画面への遷移が起きないようにする
+    clearTimeout(this.aiTimeout)
+    clearTimeout(this.transitionTimeout)
+    clearInterval(this.countdownInterval)
   },
   methods: {
     startGame () {
@@ -452,7 +459,7 @@ export default {
 
         // 2秒後に次の問題へ自動遷移
         this.transitionMessage = '2秒後に次の問題へ進みます...'
-        setTimeout(() => {
+        this.transitionTimeout = setTimeout(() => {
           this.nextQuestion()
         }, 2000)
       } else {
@@ -508,7 +515,7 @@ export default {
 
           // 2秒後に次の問題へ自動遷移
           this.transitionMessage = '2秒後に次の問題へ進みます...'
-          setTimeout(() => {
+          this.transitionTimeout = setTimeout(() => {
             this.nextQuestion()
           }, 2000)
         } else {
@@ -528,7 +535,7 @@ export default {
 
         // 2秒後に次の問題へ自動遷移
         this.transitionMessage = '2秒後に次の問題へ進みます...'
-        setTimeout(() => {
+        this.transitionTimeout = setTimeout(() => {
           this.nextQuestion()
         }, 2000)
       }
