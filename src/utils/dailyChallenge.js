@@ -2,6 +2,8 @@
  * デイリーチャレンジのユーティリティ関数
  */
 
+import { getStorage } from './storage'
+
 /**
  * Dateオブジェクトを YYYY-MM-DD 形式の文字列に変換
  * @param {Date} date - 変換する日付オブジェクト
@@ -80,7 +82,7 @@ export function getTodaysChallengePoems (allPoems) {
  */
 export function isTodaysChallengeCompleted () {
   const todayString = getTodayDateString()
-  const lastCompletedDate = localStorage.getItem('dailyChallengeLastCompleted')
+  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
   return lastCompletedDate === todayString
 }
 
@@ -89,7 +91,7 @@ export function isTodaysChallengeCompleted () {
  */
 export function markTodaysChallengeCompleted () {
   const todayString = getTodayDateString()
-  localStorage.setItem('dailyChallengeLastCompleted', todayString)
+  getStorage().setItem('dailyChallengeLastCompleted', todayString)
 }
 
 /**
@@ -97,7 +99,7 @@ export function markTodaysChallengeCompleted () {
  * @returns {number} ストリーク日数
  */
 export function getCurrentStreak () {
-  const streak = localStorage.getItem('dailyChallengeStreak')
+  const streak = getStorage().getItem('dailyChallengeStreak')
   return streak ? parseInt(streak, 10) : 0
 }
 
@@ -107,12 +109,12 @@ export function getCurrentStreak () {
  */
 export function updateStreak (isSuccess) {
   const todayString = getTodayDateString()
-  const lastCompletedDate = localStorage.getItem('dailyChallengeLastCompleted')
+  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
   const currentStreak = getCurrentStreak()
 
   if (!isSuccess) {
     // 失敗したらストリークリセット
-    localStorage.setItem('dailyChallengeStreak', '0')
+    getStorage().setItem('dailyChallengeStreak', '0')
     return
   }
 
@@ -123,12 +125,12 @@ export function updateStreak (isSuccess) {
 
   if (lastCompletedDate === yesterdayString) {
     // 連続達成
-    localStorage.setItem('dailyChallengeStreak', String(currentStreak + 1))
+    getStorage().setItem('dailyChallengeStreak', String(currentStreak + 1))
   } else if (lastCompletedDate === todayString) {
     // 今日既に完了済み（ストリークは変更なし）
   } else {
     // 連続ではない（新規スタート）
-    localStorage.setItem('dailyChallengeStreak', '1')
+    getStorage().setItem('dailyChallengeStreak', '1')
   }
 }
 
