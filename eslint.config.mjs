@@ -80,6 +80,20 @@ export default [
     },
   },
   {
+    files: ['src/**/*.{js,vue}'],
+    ignores: ['src/utils/storage.js'],
+    rules: {
+      'no-restricted-globals': ['error', {
+        globals: [{
+          name: 'localStorage',
+          message: 'localStorage は参照しただけで例外になる環境があるため、src/utils/storage.js の getStorage() を使ってください。',
+        }],
+        checkGlobalObject: true,
+        globalObjects: ['global'],
+      }],
+    },
+  },
+  {
     files: ['test/unit/**/*.{js,vue}'],
     ...pluginJest.configs['flat/recommended'],
     languageOptions: {

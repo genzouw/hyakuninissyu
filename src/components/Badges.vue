@@ -174,7 +174,8 @@ import {
   BProgress,
   BProgressBar,
 } from 'bootstrap-vue-next'
-import { badges, rarityColors, rarityLabels } from '@/data/badges'
+import { getStorage } from '../utils/storage'
+import { badges, rarityColors, rarityLabels } from '../data/badges'
 
 export default {
   name: 'Badges',
@@ -234,7 +235,7 @@ export default {
       event.preventDefault()
     },
     loadUnlockedBadges () {
-      const saved = localStorage.getItem('unlockedBadgeIds')
+      const saved = getStorage().getItem('unlockedBadgeIds')
       if (saved) {
         try {
           this.unlockedBadgeIds = JSON.parse(saved)
@@ -242,7 +243,7 @@ export default {
           console.error('Failed to parse unlockedBadgeIds from localStorage:', e)
           // エラー発生時はデータをクリアして初期化
           this.unlockedBadgeIds = []
-          localStorage.removeItem('unlockedBadgeIds')
+          getStorage().removeItem('unlockedBadgeIds')
         }
       }
     },
@@ -267,7 +268,7 @@ export default {
     unlockBadge (badgeId) {
       if (!this.unlockedBadgeIds.includes(badgeId)) {
         this.unlockedBadgeIds.push(badgeId)
-        localStorage.setItem('unlockedBadgeIds', JSON.stringify(this.unlockedBadgeIds))
+        getStorage().setItem('unlockedBadgeIds', JSON.stringify(this.unlockedBadgeIds))
       }
     }
   }

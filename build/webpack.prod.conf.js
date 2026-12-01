@@ -41,6 +41,11 @@ const webpackConfig = merge(baseWebpackConfig, {
       usePostCSS: true,
     }),
   },
+  resolve: {
+    alias: {
+      '@vue/devtools-api$': path.resolve(__dirname, './devtools-api-stub.js'),
+    },
+  },
   devtool: config.build.productionSourceMap ? config.build.devtool : false,
   output: {
     path: config.build.assetsRoot,
