@@ -13,6 +13,8 @@
 //
 // オプション `options.storage` を渡すとテスト時に独自ストレージを注入できる。
 
+import { getStorage } from '@/utils/storage'
+
 function getByPath (obj, path) {
   // eslint-disable-next-line security/detect-object-injection
   return path.split('.').reduce((acc, key) => (acc == null ? acc : acc[key]), obj)
@@ -25,12 +27,6 @@ function setByPath (obj, path, value) {
   const parent = segments.reduce((acc, key) => (acc == null ? acc : acc[key]), obj)
   // eslint-disable-next-line security/detect-object-injection
   if (parent != null) parent[last] = value
-}
-
-function defaultStorage () {
-  if (typeof localStorage !== 'undefined') return localStorage
-  if (typeof global !== 'undefined' && global.localStorage) return global.localStorage
-  return null
 }
 
 function readFromStorage (storage, key, fallback) {
@@ -58,7 +54,7 @@ function writeToStorage (storage, key, serialized) {
 export default function createPersistencePlugin (paths, options) {
   const opts = options || {}
   return function plugin (store) {
-    const storage = opts.storage || defaultStorage()
+    const storage = opts.storage || getStorage()
 
     // hydration: 既存 state をディープクローンし paths の値だけ localStorage で上書き、
     // replaceState で一括反映する。これにより各モジュールに HYDRATE mutation を実装する必要がなくなる。
