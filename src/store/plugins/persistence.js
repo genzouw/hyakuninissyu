@@ -30,7 +30,6 @@ function setByPath (obj, path, value) {
 }
 
 function readFromStorage (storage, key, fallback) {
-  if (!storage) return fallback
   try {
     const raw = storage.getItem(key)
     if (raw == null) return fallback
@@ -43,7 +42,6 @@ function readFromStorage (storage, key, fallback) {
 }
 
 function writeToStorage (storage, key, serialized) {
-  if (!storage) return
   try {
     storage.setItem(key, serialized)
   } catch (e) {
