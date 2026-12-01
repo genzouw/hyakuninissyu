@@ -1,10 +1,10 @@
-import { getStorage } from '@/utils/storage'
+import { getStorage } from '../../../src/utils/storage'
 import {
   getCurrentStreak,
   isTodaysChallengeCompleted,
   markTodaysChallengeCompleted,
   updateStreak,
-} from '@/utils/dailyChallenge'
+} from '../../../src/utils/dailyChallenge'
 
 describe('getStorage', () => {
   afterEach(() => {

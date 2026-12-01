@@ -174,8 +174,8 @@ import {
   BProgress,
   BProgressBar,
 } from 'bootstrap-vue-next'
-import { getStorage } from '@/utils/storage'
-import { badges, rarityColors, rarityLabels } from '@/data/badges'
+import { getStorage } from '../utils/storage'
+import { badges, rarityColors, rarityLabels } from '../data/badges'
 
 export default {
   name: 'Badges',

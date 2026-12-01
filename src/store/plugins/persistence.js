@@ -13,7 +13,7 @@
 //
 // オプション `options.storage` を渡すとテスト時に独自ストレージを注入できる。
 
-import { getStorage } from '@/utils/storage'
+import { getStorage } from '../../utils/storage'
 
 function getByPath (obj, path) {
   // eslint-disable-next-line security/detect-object-injection

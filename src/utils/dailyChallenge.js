@@ -2,7 +2,7 @@
  * デイリーチャレンジのユーティリティ関数
  */
 
-import { getStorage } from '@/utils/storage'
+import { getStorage } from './storage'
 
 /**
  * Dateオブジェクトを YYYY-MM-DD 形式の文字列に変換
