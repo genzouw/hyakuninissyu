@@ -55,6 +55,9 @@ export default [
       // Vuex の map* ヘルパーのどこにも定義が無いプロパティを検出する（綴り誤り・削除漏れ）。
       // 下の vue/no-unused-properties と対になるルール。
       'vue/no-undef-properties': 'error',
+      // テンプレートで使っているが import も components への登録も無いコンポーネントを検出する。
+      // router-link と router-view は src/main.js の app.use(router) で全体登録されているため除外する。
+      'vue/no-undef-components': ['error', { ignorePatterns: ['^router-(link|view)$'] }],
       // 定義したまま template・スクリプトのどこからも参照されない props・data・computed・methods を検出する。
       // flat/recommended に含まれない Uncategorized のルールのため明示的に有効にする。
       'vue/no-unused-properties': ['error', {
