@@ -58,6 +58,9 @@ export default [
       // テンプレートで使っているが import も components への登録も無いコンポーネントを検出する。
       // router-link と router-view は src/main.js の app.use(router) で全体登録されているため除外する。
       'vue/no-undef-components': ['error', { ignorePatterns: ['^router-(link|view)$'] }],
+      // 同じクラス名を class と :class に重ねて書き、:class での付け外しが効かなくなる誤りを検出する。
+      // flat/recommended に含まれない Uncategorized のルールのため明示的に有効にする。
+      'vue/no-duplicate-class-names': 'error',
       // 定義したまま template・スクリプトのどこからも参照されない props・data・computed・methods を検出する。
       // flat/recommended に含まれない Uncategorized のルールのため明示的に有効にする。
       'vue/no-unused-properties': ['error', {
