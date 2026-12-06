@@ -146,9 +146,3 @@ export default {
   },
 }
 </script>
-
-<style scoped>
-.intro {
-  font-size: 160%;
-}
-</style>
