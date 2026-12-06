@@ -196,16 +196,6 @@ export default {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
-#navbarSupportedContent h1 {
-  font-size: 100%;
-}
-
-.quiz-start-page {
-  text-align: center;
-
-  /* background: linear-gradient(to bottom right, #f7ff9194, #f7ff91b8); */
-}
-
 .option {
   width: 95%;
   padding: 10px 0 10px 10px;

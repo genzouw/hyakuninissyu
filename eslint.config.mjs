@@ -7,6 +7,7 @@ import pluginVueA11y from 'eslint-plugin-vuejs-accessibility'
 import pluginRegexp from 'eslint-plugin-regexp'
 import pluginJest from 'eslint-plugin-jest'
 import pluginPlaywright from 'eslint-plugin-playwright'
+import pluginVueScopedCss from 'eslint-plugin-vue-scoped-css'
 
 export default [
   {
@@ -25,6 +26,7 @@ export default [
   pluginRegexp.configs['flat/recommended'],
   ...pluginVue.configs['flat/recommended'],
   ...pluginVueA11y.configs['flat/recommended'],
+  ...pluginVueScopedCss.configs.recommended,
 
   {
     files: ['**/*.{js,vue}'],
@@ -63,6 +65,21 @@ export default [
       'vue/no-unused-properties': ['error', {
         groups: ['props', 'data', 'computed', 'methods', 'setup'],
       }],
+    },
+  },
+  {
+    files: ['src/**/*.vue'],
+    rules: {
+      // テンプレートのどの要素にも当たらない scoped CSS のセレクタを検出する。
+      // クラス名の変更・綴り誤りで、スタイルが当たらなくなったまま気付かないのを防ぐ。
+      'vue-scoped-css/no-unused-selector': 'error',
+    },
+  },
+  {
+    // App.vue の <style> は body や Bootstrap のクラスを上書きする全体スタイルで、scoped にできない
+    files: ['src/App.vue'],
+    rules: {
+      'vue-scoped-css/enforce-style-type': 'off',
     },
   },
   {
