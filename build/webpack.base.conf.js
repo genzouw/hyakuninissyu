@@ -30,6 +30,13 @@ module.exports = {
     },
   },
   module: {
+    // 存在しない名前の import（綴り誤り・改名の取り残し）を WARNING ではなく ERROR にし、
+    // build.mjs を exit 1 で止める。既定の WARNING では build ジョブが成功してしまう。
+    parser: {
+      javascript: {
+        exportsPresence: 'error',
+      },
+    },
     rules: [
       {
         test: /\.vue$/,
