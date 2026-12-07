@@ -6,7 +6,7 @@
       </div>
       <div class="col-auto">
         <button
-          class="btn btn-sm btn-primary"
+          class="btn btn-sm"
           :class="{
             'btn-primary': enableSpeak,
             'btn-secondary': !enableSpeak,
