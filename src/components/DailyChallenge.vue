@@ -165,7 +165,7 @@
 import _ from 'underscore'
 import poems from '@/data/poems'
 import {
-  getTodaysChallengePoems,
+  getTodaysChallengePoem,
   isTodaysChallengeCompleted,
   getCurrentStreak,
   updateStreak,
@@ -213,7 +213,7 @@ export default {
       this.startCountdown()
     } else {
       // 今日のチャレンジ用の5首を取得
-      const todaysPoems = getTodaysChallengePoems(poems)
+      const todaysPoems = getTodaysChallengePoem(poems)
       this.questionList = todaysPoems.map((poem) => ({
         ...poem,
         choices: [],
