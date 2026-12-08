@@ -1,6 +1,6 @@
-const state = {
+const state = () => ({
   collectedPoemIds: [],
-}
+})
 
 const mutations = {
   ADD_COLLECTED_POEM (state, poemId) {

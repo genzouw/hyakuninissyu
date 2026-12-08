@@ -47,11 +47,9 @@ const devWebpackConfig = merge(baseWebpackConfig, {
     },
     proxy: config.dev.proxyTable,
     static: false,
-    watchFiles: {
-      options: {
-        usePolling: config.dev.poll,
-      },
-    },
+  },
+  watchOptions: {
+    poll: config.dev.poll,
   },
   plugins: [
     new webpack.DefinePlugin({

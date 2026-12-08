@@ -6,6 +6,7 @@ import collectionModule from '@/store/modules/collection'
 
 function createStore (collectedPoemIds = []) {
   return createVuexStore({
+    strict: true,
     modules: {
       collection: {
         ...collectionModule,

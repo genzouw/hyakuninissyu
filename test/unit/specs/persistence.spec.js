@@ -22,6 +22,7 @@ function createMockLocalStorage (initial) {
 
 function buildStore (plugin) {
   return createStore({
+    strict: true,
     modules: {
       collection: {
         namespaced: true,
