@@ -10,6 +10,7 @@ import Badges from '@/components/Badges'
 import Collection from '@/components/Collection'
 import DailyChallenge from '@/components/DailyChallenge'
 import DailyChallengeResult from '@/components/DailyChallengeResult'
+import NotFound from '@/components/NotFound'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -68,6 +69,12 @@ const router = createRouter({
       path: '/daily-challenge-result/:score/:streak/:previousStreak/:newlyCollectedCount?',
       name: 'DailyChallengeResult',
       component: DailyChallengeResult,
+    },
+    // 上のどれにも一致しない URL を受けるため、末尾に置く
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: NotFound,
     },
   ],
 })
