@@ -1,3 +1,4 @@
+import { createStore } from 'vuex'
 import collection from '@/store/modules/collection'
 
 describe('collection Vuex module', () => {
@@ -79,5 +80,16 @@ describe('collection Vuex module', () => {
       expect(isCollected(10)).toBe(true)
       expect(isCollected(2)).toBe(false)
     })
+  })
+
+  it('同じモジュールから作ったストア同士は state を共有しない', () => {
+    const build = () => createStore({ strict: true, modules: { collection } })
+    const first = build()
+    const second = build()
+
+    first.commit('collection/ADD_COLLECTED_POEM', 1)
+
+    expect(first.state.collection.collectedPoemIds).toEqual([1])
+    expect(second.state.collection.collectedPoemIds).toEqual([])
   })
 })
