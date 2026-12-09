@@ -4,6 +4,7 @@ import Top from '@/components/Top'
 
 function createStore (countOfQuestions = 10) {
   return createVuexStore({
+    strict: true,
     state: { countOfQuestions },
     mutations: {
       updateCountOfQuestions (state, payload) {

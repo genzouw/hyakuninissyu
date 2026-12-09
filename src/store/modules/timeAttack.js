@@ -1,11 +1,11 @@
-const state = {
+const state = () => ({
   startTime: null,
   currentTime: null,
   elapsedTime: 0,
   isPlaying: false,
   remainingCards: 100,
   timer: null
-}
+})
 
 const mutations = {
   START_GAME (state) {

@@ -14,6 +14,7 @@ const AIBattle = require('@/components/AIBattle').default
 function createStore () {
   const dispatch = jest.fn()
   const store = createVuexStore({
+    strict: true,
     modules: {
       collection: {
         namespaced: true,

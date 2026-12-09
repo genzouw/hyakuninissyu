@@ -1,3 +1,4 @@
+import { createStore } from 'vuex'
 import timeAttack from '@/store/modules/timeAttack'
 
 describe('timeAttack Vuex module', () => {
@@ -138,5 +139,16 @@ describe('timeAttack Vuex module', () => {
 
       expect(elapsed).toBe(12345)
     })
+  })
+
+  it('同じモジュールから作ったストア同士は state を共有しない', () => {
+    const build = () => createStore({ strict: true, modules: { timeAttack } })
+    const first = build()
+    const second = build()
+
+    first.commit('timeAttack/DECREASE_REMAINING_CARDS')
+
+    expect(first.state.timeAttack.remainingCards).toBe(99)
+    expect(second.state.timeAttack.remainingCards).toBe(100)
   })
 })

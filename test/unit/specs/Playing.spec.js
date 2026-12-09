@@ -20,6 +20,7 @@ const originalMediaPlay = HTMLMediaElement.prototype.play
 function createStore () {
   const dispatch = jest.fn()
   const store = createVuexStore({
+    strict: true,
     modules: {
       collection: {
         namespaced: true,

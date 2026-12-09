@@ -8,6 +8,9 @@ const persistencePlugin = createPersistencePlugin([
 ])
 
 export default createStore({
+  // mutation ハンドラーの外での state の書き換えをエラーにする。
+  // state を深く監視するため、本番ビルドでは無効にする。
+  strict: process.env.NODE_ENV !== 'production',
   state: {
     countOfQuestions: 10,
   },
