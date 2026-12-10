@@ -131,6 +131,12 @@ jobs:
           NODE_OPTIONS: --openssl-legacy-provider
         run: bun run build
 
+      # node_modules 由来のコードは Babel を通らないため、依存が新しい構文で配布されると
+      # そのまま本番に出る。構文エラーは vendor 全体の解析を止めるので、ここで検出する。
+      # ES2022 は導入時点のバンドルが通る水準。失敗したら基準を上げず、依存の版を据え置く。
+      - name: Check ES syntax of production bundle
+        run: bun run check:es
+
   unit:
     name: Unit tests (jest)
     runs-on: ubuntu-latest
