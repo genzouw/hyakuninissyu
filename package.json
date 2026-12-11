@@ -22,7 +22,7 @@
     "check:es": "es-check es2022 'dist/js/*.js'",
     "knip": "knip",
     "prepare": "husky",
-    "lint:eslint": "eslint --cache --cache-strategy content src test/unit test/e2e test/visual",
+    "lint:eslint": "eslint --cache --cache-strategy content --max-warnings 0 src test/unit test/e2e test/visual",
     "lint:style": "stylelint --cache --cache-strategy content \"src/**/*.vue\"",
     "lint:markup": "bun run markuplint",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
