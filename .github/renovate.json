@@ -14,6 +14,20 @@
   "constraints": {
     "bun": "1.3.14"
   },
+  "customManagers": [
+    {
+      "description": "constraints.bun を .bun-version と同じ PR で更新する",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/renovate\\.json$/"
+      ],
+      "matchStrings": [
+        "\"constraints\": \\{\\s*\"bun\": \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "bun",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": [
@@ -89,6 +103,19 @@
       "addLabels": [
         "npm"
       ]
+    },
+    {
+      "description": [
+        ".bun-version と constraints.bun の Bun の版は 1 PR で上げる。",
+        "片方だけ上がると setup-bun-env の版の一致検査で失敗する。"
+      ],
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "bun"
+      ],
+      "groupName": "bun"
     },
     {
       "description": "pip の更新には pip ラベルを付け 1 PR にまとめる",
