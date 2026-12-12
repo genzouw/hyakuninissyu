@@ -1,10 +1,5 @@
 name: 'Setup Bun Environment'
 description: 'Sets up Node.js and Bun, configures dependency caching, and installs dependencies.'
-inputs:
-  bun-version:
-    description: 'The version of Bun to install'
-    required: false
-    default: '1.3.14'
 
 runs:
   using: 'composite'
@@ -17,10 +12,24 @@ runs:
       with:
         node-version-file: .node-version
 
+    # CI の Bun の版は .bun-version、bun.lock を更新する Renovate の版は constraints.bun が持つ。
+    # setup-bun は .bun-version が無いと別の版を入れて成功するため、手前で止める。
+    # Playwright の公式コンテナで動くジョブもあるので、jq ではなく node で読む
+    - name: Check Bun version matches Renovate constraints
+      shell: bash
+      run: |
+        file_version="$(tr -d '[:space:]' < .bun-version)"
+        renovate_version="$(node -p "require('./.github/renovate.json').constraints.bun")"
+        if [ "${file_version}" != "${renovate_version}" ]; then
+          echo "::error::.bun-version (${file_version}) と .github/renovate.json の constraints.bun (${renovate_version}) が一致しません"
+          exit 1
+        fi
+
     - name: Setup Bun
+      id: setup-bun
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       with:
-        bun-version: ${{ inputs.bun-version }}
+        bun-version-file: .bun-version
 
     - name: Cache bun dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -28,7 +37,7 @@ runs:
         # node_modules は復元しない。restore-keys で旧ロックの node_modules が復元されると、
         # bun.lock 更新後に hoist 構成が混在して ajv 等の解決が壊れるため
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-bun-${{ inputs.bun-version }}-${{ hashFiles('**/bun.lock', '**/bun.lockb') }}
+        key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('**/bun.lock', '**/bun.lockb') }}
         restore-keys: |
           ${{ runner.os }}-bun-
 
