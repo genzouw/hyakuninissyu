@@ -93,7 +93,7 @@ Jules の管理画面に貼り付けてご利用ください。
 | Lint                    | markdownlint-cli2 (`.github/workflows/markdownlint.yml`, `.markdownlint-cli2.jsonc`)                     | Markdown の構文チェック                                               |
 | Lint                    | commitlint (`commitlint.config.js`, `.husky/`)                                                           | Conventional Commits 準拠検証                                         |
 | 性能 / アクセシビリティ | Lighthouse CI (`.github/workflows/lighthouse.yml`)                                                       | Web パフォーマンス / アクセシビリティ計測                             |
-| テスト                  | 差分カバレッジ (`.github/workflows/lint.yml`, `requirements-coverage.txt`)                               | PR で追加・変更した `src/**/*.js` の行の実行割合が 80% 未満なら失敗   |
+| テスト                  | 差分カバレッジ (`.github/workflows/lint.yml`, `requirements-coverage.txt`)                               | PR で追加・変更した `src/**/*.js` と `src/**/*.vue`（`<script>` の行のみ）の実行割合が 80% 未満なら失敗   |
 | テスト                  | E2E スモーク (`test/e2e/smoke.spec.js`, `test/e2e/play.spec.js`, `playwright.config.js`)                                          | PR 時・デプロイ後・毎日の定期実行で全公開ルートを巡回し表示不能を、ゲームを操作して進行の破損を検知 |
 | テスト                  | ビジュアルリグレッション (`.github/workflows/visual-regression.yml`, `playwright.visual.config.js`)      | 公開ルートの見た目を基準画像と比較し表示崩れを検知 (必須チェック外)   |
 | テスト                  | es-check (`package.json` の `check:es`, `.github/workflows/lint.yml`)                                    | 本番バンドルに ES2022 を超える構文が含まれたら失敗                    |
