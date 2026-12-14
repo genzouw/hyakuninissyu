@@ -171,8 +171,8 @@ jobs:
         with:
           python-version: '3.15'
 
-      # PR で追加・変更した src の JS の行のうち、単体テストで実行された割合を検査する。
-      # .vue は lcov.info の行番号が <script> ブロック基準でずれているため対象外にしている。
+      # PR で追加・変更した src の JS と .vue の <script> の行のうち、単体テストで実行された割合を検査する。
+      # <template> と <style> の行は lcov.info に載らないため、検査されない。
       # jest の collectCoverageFrom で除外している src/main.js・src/router/index.js も、lcov.info に載らないため対象外になる。
       - name: Check diff coverage
         if: github.event_name == 'pull_request'
@@ -182,7 +182,7 @@ jobs:
           python -m pip install -r requirements-coverage.txt
           diff-cover test/unit/coverage/lcov.info \
             --compare-branch "origin/${BASE_REF}" \
-            --include 'src/**/*.js' \
+            --include 'src/**/*.js' 'src/**/*.vue' \
             --fail-under 80 \
             --format "markdown:${GITHUB_STEP_SUMMARY}"
 

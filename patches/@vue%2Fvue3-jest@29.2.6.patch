@@ -1,5 +1,5 @@
 diff --git a/lib/process.js b/lib/process.js
-index 6e4dbdb0b2ae8715be83d767a3df7cfd4cbdc4a1..92a813f554b616468d7893e7faf8f23b6a5b0063 100644
+index 6e4dbdb0b2ae8715be83d767a3df7cfd4cbdc4a1..f0753e1f5efb780432efd972050de15650214c8c 100644
 --- a/lib/process.js
 +++ b/lib/process.js
 @@ -1,5 +1,5 @@
@@ -9,7 +9,29 @@ index 6e4dbdb0b2ae8715be83d767a3df7cfd4cbdc4a1..92a813f554b616468d7893e7faf8f23b
  const babelTransformer = require('babel-jest').default
  
  const typescriptTransformer = require('./transformers/typescript')
-@@ -135,7 +135,7 @@ function processTemplate(descriptor, filename, config) {
+@@ -37,6 +37,9 @@ function processScript(scriptPart, filePath, config) {
+   if (scriptPart.src) {
+     content = loadSrc(scriptPart.src, filePath)
+     filename = scriptPart.src
++  } else {
++    // カバレッジの行番号をファイル先頭基準にするため、<script> の開始行までを改行で埋める
++    content = '\n'.repeat(scriptPart.loc.start.line - 1) + content
+   }
+ 
+   const vueJestConfig = getVueJestConfig(config)
+@@ -44,7 +47,10 @@ function processScript(scriptPart, filePath, config) {
+ 
+   const result = transformer.process(content, filename, config)
+   result.code = stripInlineSourceMap(result.code)
+-  result.map = mapLines(scriptPart.map, result.map)
++  // 改行で埋めた場合、result.map の行は既にファイルの行と一致している
++  if (scriptPart.src) {
++    result.map = mapLines(scriptPart.map, result.map)
++  }
+   return result
+ }
+ 
+@@ -135,7 +141,7 @@ function processTemplate(descriptor, filename, config) {
    }
  
    // babel
