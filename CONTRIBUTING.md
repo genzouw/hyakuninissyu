@@ -105,6 +105,8 @@ To set up the project locally for development:
    diff-cover test/unit/coverage/lcov.info --compare-branch FETCH_HEAD --include 'src/**/*.js' 'src/**/*.vue' --fail-under 80 --include-untracked
    ```
 
+   `.vue` の行番号がずれる場合は `bun x jest --config test/unit/jest.conf.js --clearCache` を実行してから `bun run unit` をやり直してください。
+
 8. Perform end-to-end testing with `bun run test:e2e`. 初回のみ `bun x playwright install chromium webkit` でブラウザを取得してください。
 
 ## セキュリティおよび漏洩防止 (Security and Leak Prevention)
