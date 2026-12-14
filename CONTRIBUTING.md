@@ -97,7 +97,7 @@ To set up the project locally for development:
 6. Check for style issues with `bun run lint`.
 7. Execute unit tests using `bun run unit`. `test/unit/jest.conf.js` の `coverageThreshold` はカバレッジの下限（ラチェット）で、割れると失敗します。実測値ではなく「下げてはいけない値」なので、実測が安定して上回ってから引き上げてください。
    CI ではテストの順序をシャッフルする `--randomize` を付けて実行します。CI だけで失敗した場合は、ログ末尾に表示される `Seed:` の値を使い `bun run unit --randomize --seed=<Seed>` で同じ順序を再現してください。
-   PR の CI では、追加・変更した `src/**/*.js` と `src/**/*.vue` の行のうち単体テストで実行された割合が 80% 未満だと失敗します（[diff-cover](https://github.com/Bachmann1234/diff_cover)。`.vue` で検査するのは `<script>` の行だけで、`<template>` と `<style>` の行は対象外。`collectCoverageFrom` で除外している `src/main.js`・`src/router/index.js` も対象外）。手元では `bun run unit` の後に、次のコマンドで確かめられます（Python 3.11 以上が必要です）。`--include-untracked` を付けると、`git add` していない新規ファイルも検査します。fork の `origin/main` は古いことがあるため、PR のベースである本リポジトリの `main` を取得し、直後の `FETCH_HEAD` と比較します。
+   PR の CI では、追加・変更した `src/**/*.js` と `src/**/*.vue` の行のうち単体テストで実行された割合が 80% 未満だと失敗します（[diff-cover](https://github.com/Bachmann1234/diff_cover)。`.vue` で検査するのは `<script>` の行だけで、`<template>` と `<style>` の行は対象外。`<script setup>` は行番号がずれるため未対応。`collectCoverageFrom` で除外している `src/main.js`・`src/router/index.js` も対象外）。手元では `bun run unit` の後に、次のコマンドで確かめられます（Python 3.11 以上が必要です）。`--include-untracked` を付けると、`git add` していない新規ファイルも検査します。fork の `origin/main` は古いことがあるため、PR のベースである本リポジトリの `main` を取得し、直後の `FETCH_HEAD` と比較します。
 
    ```bash
    pip install -r requirements-coverage.txt
