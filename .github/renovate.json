@@ -169,8 +169,7 @@
         "Jest スタックは一体で上げる必要がある。jest / babel-jest / @vue/vue3-jest /",
         "jest-serializer-vue / jest-environment-* は transformer ABI や getCacheKey の",
         "シグネチャで密結合しており、個別に上がると babel-jest@30 + babel-core@6 のような",
-        "壊れた組み合わせが main に入る (PR #127 以前に発生)。CI は npm run unit を回さないため",
-        "個別バンプでは検出できない。",
+        "壊れた組み合わせが main に入る (PR #127 以前に発生)。",
         "@jest/** を含める。Dependabot の patterns (jest / jest-* / babel-jest / @vue/vue3-jest / @types/jest) は",
         "@jest/globals に一致せず、実際に #499 が単独でマージされて main の jest が壊れている。"
       ],
