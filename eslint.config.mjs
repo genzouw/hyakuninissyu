@@ -69,6 +69,10 @@ export default [
       'vue/no-unused-properties': ['error', {
         groups: ['props', 'data', 'computed', 'methods', 'setup'],
       }],
+      // mounted や watch などのオプション名の綴り誤りを検出する。綴りを誤ると独自のオプションとして扱われ、Vue に呼ばれない。
+      // 既知の名前との編集距離が 1 以内の名前だけが対象。意図した独自の名前が報告されたら custom に足す。
+      // flat/recommended に含まれない Uncategorized のルールのため明示的に有効にする。
+      'vue/no-potential-component-option-typo': ['error', { presets: ['vue', 'vue-router'] }],
     },
   },
   {
