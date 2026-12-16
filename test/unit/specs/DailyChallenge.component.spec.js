@@ -41,18 +41,19 @@ describe('DailyChallenge.vue', () => {
       const { vm } = mountChallenge()
       vm.choice = vm.questionData.answer
       await vm.clickAnswer()
-      expect(HTMLMediaElement.prototype.play.mock.contexts).toEqual([
-        vm.$refs.rightSoundDaily,
-      ])
+      // テストでは 2 つの <audio> が属性まで同じになるため、toEqual ではなく参照で比べる
+      const { contexts } = HTMLMediaElement.prototype.play.mock
+      expect(contexts).toHaveLength(1)
+      expect(contexts[0]).toBe(vm.$refs.rightSoundDaily)
     })
 
     it('should play the wrong sound on a wrong answer', async () => {
       const { vm, dispatch } = mountChallenge()
       vm.choice = 'wrong'
       await vm.clickAnswer()
-      expect(HTMLMediaElement.prototype.play.mock.contexts).toEqual([
-        vm.$refs.wrongSoundDaily,
-      ])
+      const { contexts } = HTMLMediaElement.prototype.play.mock
+      expect(contexts).toHaveLength(1)
+      expect(contexts[0]).toBe(vm.$refs.wrongSoundDaily)
       expect(dispatch).not.toHaveBeenCalled()
     })
 
