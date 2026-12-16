@@ -130,6 +130,7 @@ import _ from 'underscore'
 import { mapGetters, mapActions } from 'vuex'
 import poems from '@/data/poems'
 import { useSpeech } from '@/composables/useSpeech'
+import { playSound } from '@/utils/playSound'
 
 export default {
   setup () {
@@ -191,10 +192,10 @@ export default {
         )
 
         const rightSound = document.getElementById('right-sound')
-        rightSound.play()
+        playSound(rightSound)
       } else {
         const wrongSound = document.getElementById('wrong-sound')
-        wrongSound.play()
+        playSound(wrongSound)
       }
 
       // 枚数を減らす

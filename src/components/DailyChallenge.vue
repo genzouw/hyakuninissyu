@@ -173,6 +173,7 @@ import {
   getTimeUntilNextChallenge,
 } from '@/utils/dailyChallenge'
 import { useSpeech } from '@/composables/useSpeech'
+import { playSound } from '@/utils/playSound'
 
 export default {
   name: 'DailyChallenge',
@@ -247,7 +248,7 @@ export default {
       if (this.questionData.answer === this.choice) {
         this.score++
         const rightSound = this.$refs.rightSoundDaily
-        rightSound.play()
+        playSound(rightSound)
 
         // コレクション図鑑に追加（新規追加だった場合のみカウント）
         const poemId = this.questionData.id
@@ -257,7 +258,7 @@ export default {
         }
       } else {
         const wrongSound = this.$refs.wrongSoundDaily
-        wrongSound.play()
+        playSound(wrongSound)
       }
     },
     clickNext () {

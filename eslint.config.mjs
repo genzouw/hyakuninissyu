@@ -91,8 +91,9 @@ export default [
     },
   },
   {
-    // 画面を離れた後も動き続けるタイマーを検出する。
-    // 後始末の記述の有無だけを見る構文検査で、全タイマーを解除しているかまでは判定しない。
+    // 画面を離れた後も動き続けるタイマーと、play() の直接呼び出しを検出する。
+    // タイマーは後始末の記述の有無だけを見る構文検査で、全タイマーを解除しているかまでは判定しない。
+    // play() はメソッド名だけを見るため、音声以外のオブジェクトの play() も報告する。テンプレート内の式は対象外。
     files: ['src/**/*.vue'],
     rules: {
       'no-restricted-syntax': ['error',
@@ -103,6 +104,10 @@ export default [
         {
           selector: 'ExpressionStatement > CallExpression[callee.name=/^(setTimeout|setInterval)$/]',
           message: 'タイマーの ID を変数に保存し、beforeUnmount で解除してください。',
+        },
+        {
+          selector: 'CallExpression[callee.property.name="play"]',
+          message: 'play() の Promise は拒否や未決着になります。src/utils/playSound.js の playSound() を使ってください。',
         },
       ],
     },
