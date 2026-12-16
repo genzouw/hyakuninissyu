@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils'
+import { flushPromises, shallowMount } from '@vue/test-utils'
 import { createStore as createVuexStore } from 'vuex'
 
 global.SpeechSynthesisUtterance = function () {
@@ -46,7 +46,7 @@ function mountWithQuestion (questionData) {
   const { store, dispatch } = createStore()
   document.body.innerHTML =
     '<audio id="right-sound"></audio><audio id="wrong-sound"></audio>'
-  HTMLMediaElement.prototype.play = jest.fn()
+  HTMLMediaElement.prototype.play = jest.fn().mockResolvedValue(undefined)
   const wrapper = shallowMount(TimeAttack, {
     global: {
       plugins: [store],
@@ -113,6 +113,42 @@ describe('TimeAttack.vue', () => {
       const before = vm.score
       vm.clickAnswer()
       expect(vm.score).toBe(before + 1)
+    })
+
+    it.each([
+      ['a', 'right-sound'],
+      ['b', 'wrong-sound'],
+    ])('should play the matching sound for choice %s', (choice, soundId) => {
+      const { vm } = mountWithQuestion({
+        id: 7,
+        question: 'q',
+        answer: 'a',
+        choices: ['a', 'b', 'c', 'd'],
+      })
+      vm.choice = choice
+      vm.clickAnswer()
+      expect(HTMLMediaElement.prototype.play.mock.contexts).toEqual([
+        document.getElementById(soundId),
+      ])
+    })
+
+    it('should keep the game going when the sound is rejected', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const error = new DOMException('', 'AbortError')
+      const { vm } = mountWithQuestion({
+        id: 7,
+        question: 'q',
+        answer: 'a',
+        choices: ['a', 'b', 'c', 'd'],
+      })
+      HTMLMediaElement.prototype.play.mockRejectedValue(error)
+      vm.choice = 'a'
+      vm.clickAnswer()
+      await flushPromises()
+      expect(vm.score).toBe(1)
+      expect(vm.thinking).toBe(false)
+      expect(warn).toHaveBeenCalledWith('効果音を再生できませんでした', error)
+      warn.mockRestore()
     })
   })
 })
