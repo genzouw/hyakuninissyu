@@ -40,6 +40,9 @@ module.exports = {
   snapshotSerializers: ['<rootDir>/node_modules/jest-serializer-vue'],
   setupFiles: ['<rootDir>/test/unit/setup'],
   setupFilesAfterEnv: ['<rootDir>/test/unit/setupAfterEnv'],
+  // 各テストの前に jest.spyOn などの差し替えを元へ戻す（jest.restoreAllMocks() と同じ）。
+  // テスト本体の末尾の mockRestore() は、途中の expect が失敗すると実行されないため、設定で戻す。
+  restoreMocks: true,
   coverageDirectory: '<rootDir>/test/unit/coverage',
   collectCoverageFrom: [
     'src/**/*.{js,vue}',
