@@ -17,8 +17,10 @@ for (const path of [
   '/ai-battle-result/5/3/10/unknown',
   '/ai-battle-result/5/3/10/HARD',
   '/daily-challenge-result/6/1/0',
-  // 以下は不正な値が 1 つだけ。後ろのパラメータの制約が外れたことを検知する
+  // 以下は不正な値が 1 つだけ。そのパラメータの制約が外れたことを検知する
+  '/gameSet/101/10',
   '/gameSet/10/101',
+  '/time-attack-result/abc/100',
   '/time-attack-result/61000/101',
   '/ai-battle-result/a/3/10/easy',
   '/ai-battle-result/5/a/10/easy',
