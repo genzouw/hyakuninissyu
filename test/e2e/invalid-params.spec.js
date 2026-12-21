@@ -15,6 +15,7 @@ for (const path of [
   '/gameSet/a/b',
   '/time-attack-result/a/b',
   '/ai-battle-result/5/3/10/unknown',
+  '/ai-battle-result/5/3/10/HARD',
   '/daily-challenge-result/6/1/0',
 ]) {
   test(`パラメータが不正な URL で 404 画面を表示する: ${path}`, async ({ page }) => {

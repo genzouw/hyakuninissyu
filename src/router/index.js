@@ -52,6 +52,8 @@ const router = createRouter({
       path: '/ai-battle-result/:playerScore(\\d+)/:aiScore(\\d+)/:totalQuestions([1-9]\\d*)/:difficulty(easy|normal|hard)',
       name: 'AIBattleResult',
       component: AIBattleResult,
+      // 既定では大文字・小文字を区別せず、HARD などの未知の難易度も一致するため
+      sensitive: true,
     },
     {
       path: '/badges',
