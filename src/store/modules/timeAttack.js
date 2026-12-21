@@ -18,7 +18,8 @@ const mutations = {
   UPDATE_TIME (state) {
     if (state.isPlaying) {
       state.currentTime = Date.now()
-      state.elapsedTime = state.currentTime - state.startTime
+      // プレイ中に端末の時計が巻き戻っても負にしない（結果 URL は非負の整数だけを受け付ける）
+      state.elapsedTime = Math.max(0, state.currentTime - state.startTime)
     }
   },
   DECREASE_REMAINING_CARDS (state) {

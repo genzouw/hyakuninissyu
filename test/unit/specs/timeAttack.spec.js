@@ -43,6 +43,16 @@ describe('timeAttack Vuex module', () => {
       expect(state.elapsedTime).toBe(4500)
     })
 
+    it('UPDATE_TIME should not make elapsed time negative when the clock goes back', () => {
+      state.startTime = 5000
+      state.isPlaying = true
+      jest.spyOn(Date, 'now').mockReturnValue(1000)
+
+      timeAttack.mutations.UPDATE_TIME(state)
+
+      expect(state.elapsedTime).toBe(0)
+    })
+
     it('UPDATE_TIME should not update when not playing', () => {
       state.startTime = 1000
       state.isPlaying = false

@@ -96,11 +96,12 @@ export function markTodaysChallengeCompleted () {
 
 /**
  * 現在のストリークを取得
- * @returns {number} ストリーク日数
+ * @returns {number} ストリーク日数（保存値が非負の整数として読めなければ 0）
  */
 export function getCurrentStreak () {
-  const streak = getStorage().getItem('dailyChallengeStreak')
-  return streak ? parseInt(streak, 10) : 0
+  const streak = parseInt(getStorage().getItem('dailyChallengeStreak'), 10)
+  // NaN や負の値は、結果 URL が受け付けず 404 画面になるため 0 にする
+  return Number.isSafeInteger(streak) && streak >= 0 ? streak : 0
 }
 
 /**

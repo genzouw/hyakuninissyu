@@ -12,6 +12,12 @@ import DailyChallenge from '@/components/DailyChallenge'
 import DailyChallengeResult from '@/components/DailyChallengeResult'
 import NotFound from '@/components/NotFound'
 
+// パラメータの正規表現に合わない URL は NotFound ルートが受ける。
+// 次の値を変えるときは、ここの正規表現も変える。
+// - 問題数の範囲（1〜100）: Top.vue の validateCount
+// - score の上限（100）: 歌の総数
+// - 難易度: AIBattle.vue の選択肢（表示ラベルは AIBattleResult.vue の difficultyMap）
+// - daily-challenge-result の [0-5]: DailyChallenge.vue の 1 日の問題数
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -21,12 +27,12 @@ const router = createRouter({
       component: Top,
     },
     {
-      path: '/playing/:countOfQuestions',
+      path: '/playing/:countOfQuestions([1-9]\\d?|100)',
       name: 'Playing',
       component: Playing,
     },
     {
-      path: '/gameSet/:countOfQuestions/:score',
+      path: '/gameSet/:countOfQuestions([1-9]\\d?|100)/:score(\\d{1,2}|100)',
       name: 'GameSet',
       component: GameSet,
     },
@@ -36,7 +42,7 @@ const router = createRouter({
       component: TimeAttack,
     },
     {
-      path: '/time-attack-result/:timeMs/:score',
+      path: '/time-attack-result/:timeMs(\\d+)/:score(\\d{1,2}|100)',
       name: 'TimeAttackResult',
       component: TimeAttackResult,
     },
@@ -46,9 +52,11 @@ const router = createRouter({
       component: AIBattle,
     },
     {
-      path: '/ai-battle-result/:playerScore/:aiScore/:totalQuestions/:difficulty',
+      path: '/ai-battle-result/:playerScore(\\d+)/:aiScore(\\d+)/:totalQuestions([1-9]\\d*)/:difficulty(easy|normal|hard)',
       name: 'AIBattleResult',
       component: AIBattleResult,
+      // 既定では大文字・小文字を区別せず、HARD などの未知の難易度も一致するため
+      sensitive: true,
     },
     {
       path: '/badges',
@@ -66,7 +74,7 @@ const router = createRouter({
       component: DailyChallenge,
     },
     {
-      path: '/daily-challenge-result/:score/:streak/:previousStreak/:newlyCollectedCount?',
+      path: '/daily-challenge-result/:score([0-5])/:streak(\\d+)/:previousStreak(\\d+)/:newlyCollectedCount([0-5])?',
       name: 'DailyChallengeResult',
       component: DailyChallengeResult,
     },
