@@ -17,6 +17,15 @@ for (const path of [
   '/ai-battle-result/5/3/10/unknown',
   '/ai-battle-result/5/3/10/HARD',
   '/daily-challenge-result/6/1/0',
+  // 以下は不正な値が 1 つだけ。後ろのパラメータの制約が外れたことを検知する
+  '/gameSet/10/101',
+  '/time-attack-result/61000/101',
+  '/ai-battle-result/a/3/10/easy',
+  '/ai-battle-result/5/a/10/easy',
+  '/ai-battle-result/5/3/0/easy',
+  '/daily-challenge-result/5/a/0',
+  '/daily-challenge-result/5/1/a',
+  '/daily-challenge-result/5/1/0/6',
 ]) {
   test(`パラメータが不正な URL で 404 画面を表示する: ${path}`, async ({ page }) => {
     await page.goto(path)
