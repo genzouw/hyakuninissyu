@@ -12,6 +12,9 @@ import DailyChallenge from '@/components/DailyChallenge'
 import DailyChallengeResult from '@/components/DailyChallengeResult'
 import NotFound from '@/components/NotFound'
 
+// パラメータの正規表現に合わない URL は NotFound ルートが受ける。
+// 問題数の範囲（1〜100）は Top.vue の validateCount と、難易度は AIBattle.vue の選択肢と揃える。
+// どちらかを変えるときは、ここの正規表現も変える
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -21,12 +24,12 @@ const router = createRouter({
       component: Top,
     },
     {
-      path: '/playing/:countOfQuestions',
+      path: '/playing/:countOfQuestions([1-9]\\d?|100)',
       name: 'Playing',
       component: Playing,
     },
     {
-      path: '/gameSet/:countOfQuestions/:score',
+      path: '/gameSet/:countOfQuestions([1-9]\\d?|100)/:score(\\d{1,2}|100)',
       name: 'GameSet',
       component: GameSet,
     },
@@ -36,7 +39,7 @@ const router = createRouter({
       component: TimeAttack,
     },
     {
-      path: '/time-attack-result/:timeMs/:score',
+      path: '/time-attack-result/:timeMs(\\d+)/:score(\\d{1,2}|100)',
       name: 'TimeAttackResult',
       component: TimeAttackResult,
     },
@@ -46,7 +49,7 @@ const router = createRouter({
       component: AIBattle,
     },
     {
-      path: '/ai-battle-result/:playerScore/:aiScore/:totalQuestions/:difficulty',
+      path: '/ai-battle-result/:playerScore(\\d+)/:aiScore(\\d+)/:totalQuestions([1-9]\\d*)/:difficulty(easy|normal|hard)',
       name: 'AIBattleResult',
       component: AIBattleResult,
     },
@@ -66,7 +69,7 @@ const router = createRouter({
       component: DailyChallenge,
     },
     {
-      path: '/daily-challenge-result/:score/:streak/:previousStreak/:newlyCollectedCount?',
+      path: '/daily-challenge-result/:score([0-5])/:streak(\\d+)/:previousStreak(\\d+)/:newlyCollectedCount([0-5])?',
       name: 'DailyChallengeResult',
       component: DailyChallengeResult,
     },
