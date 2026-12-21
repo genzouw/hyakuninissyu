@@ -13,8 +13,11 @@ import DailyChallengeResult from '@/components/DailyChallengeResult'
 import NotFound from '@/components/NotFound'
 
 // パラメータの正規表現に合わない URL は NotFound ルートが受ける。
-// 問題数の範囲（1〜100）は Top.vue の validateCount と、難易度は AIBattle.vue の選択肢と揃える。
-// どちらかを変えるときは、ここの正規表現も変える
+// 次の値を変えるときは、ここの正規表現も変える。
+// - 問題数の範囲（1〜100）: Top.vue の validateCount
+// - score の上限（100）: 歌の総数
+// - 難易度: AIBattle.vue の選択肢（表示ラベルは AIBattleResult.vue の difficultyMap）
+// - daily-challenge-result の [0-5]: DailyChallenge.vue の 1 日の問題数
 const router = createRouter({
   history: createWebHistory(),
   routes: [
