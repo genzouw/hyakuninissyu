@@ -2,10 +2,24 @@ import {
   getTodayDateString,
   generateSeedFromDate,
   createSeededRandom,
-  getTodaysChallengePoems
+  getTodaysChallengePoems,
+  getCurrentStreak
 } from '@/utils/dailyChallenge'
 
 describe('dailyChallenge utilities', () => {
+  it.each([
+    ['broken', 0],
+    ['-1', 0],
+    ['0', 0],
+    ['12', 12]
+  ])('should read stored streak %s as %i', (stored, expected) => {
+    window.localStorage.setItem('dailyChallengeStreak', stored)
+
+    expect(getCurrentStreak()).toBe(expected)
+
+    window.localStorage.removeItem('dailyChallengeStreak')
+  })
+
   it('should generate today date string in YYYY-MM-DD format', () => {
     const dateString = getTodayDateString()
     expect(dateString).toMatch(/^\d{4}-\d{2}-\d{2}$/)
