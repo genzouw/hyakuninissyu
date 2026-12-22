@@ -78,6 +78,73 @@ describe('AIBattle.vue', () => {
     })
   })
 
+  describe('誤答した後の回答受付', () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    // AI が必ず不正解になる対戦を始め、回答できる状態まで進めて誤答する
+    async function answerWrong () {
+      jest.spyOn(AIBattle.methods, 'getSecureRandom').mockReturnValue(0.99)
+      const { wrapper, vm, dispatch } = setup()
+      vm.startGame()
+      await jest.advanceTimersByTimeAsync(3000)
+      vm.selectAnswer((vm.correctAnswerIndex + 1) % vm.choices.length)
+      await wrapper.vm.$nextTick()
+      return { wrapper, vm, dispatch }
+    }
+
+    it('should NOT let the player win by answering again', async () => {
+      const { wrapper, vm, dispatch } = await answerWrong()
+
+      vm.selectAnswer(vm.correctAnswerIndex)
+
+      expect(vm.playerScore).toBe(0)
+      expect(vm.winner).not.toBe('player')
+      expect(dispatch).not.toHaveBeenCalled()
+      const buttons = wrapper.findAll('.choice-btn')
+      expect(buttons).toHaveLength(4)
+      buttons.forEach((button) => {
+        expect(button.element.disabled).toBe(true)
+      })
+    })
+
+    it('should move to the next question when the AI is also wrong', async () => {
+      const { wrapper, vm } = await answerWrong()
+
+      // AI の回答
+      await jest.advanceTimersToNextTimerAsync()
+      expect(vm.roundFinished).toBe(true)
+      expect(vm.winner).toBeNull()
+      expect(wrapper.text()).toContain('どちらも不正解')
+
+      // 次の問題へ進むまでの待機
+      await jest.advanceTimersByTimeAsync(2000)
+      expect(vm.currentQuestionIndex).toBe(1)
+      expect(vm.playerAnswerTime).toBeNull()
+    })
+  })
+
+  describe('難易度の説明', () => {
+    it.each([
+      ['easy', 'やさしい'],
+      ['normal', 'ふつう'],
+      ['hard', 'むずかしい'],
+    ])('should show the same AI accuracy as used in the battle (%s)', (difficulty, label) => {
+      const { wrapper, vm } = setup()
+
+      vm.difficulty = difficulty
+
+      expect(wrapper.find('.form-text').text()).toContain(
+        `${label}: AIの正答率 約${Math.round(vm.aiAccuracy * 100)}%`
+      )
+    })
+  })
+
   describe('画面を離れた後のタイマー', () => {
     const COUNTDOWN_MS = 3000
     // 10 問すべてが AI の回答で進んでも結果画面まで到達する長さ
