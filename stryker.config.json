@@ -10,6 +10,7 @@
   ],
   "reporters": ["clear-text", "progress", "html"],
   "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "thresholds": { "high": 80, "low": 70, "break": 70 },
   "incremental": true,
   "incrementalFile": ".stryker-tmp/incremental.json",
   "tempDirName": ".stryker-tmp"
