@@ -2,9 +2,18 @@ import { createStore } from 'vuex'
 import timeAttack from './modules/timeAttack'
 import collection from './modules/collection'
 import createPersistencePlugin from './plugins/persistence'
+import poems from '../data/poems'
+import { sanitizeIds } from '../utils/sanitizeIds'
+
+const poemIds = new Set(poems.map(poem => poem.id))
 
 const persistencePlugin = createPersistencePlugin([
-  { path: 'collection.collectedPoemIds', key: 'collectedPoemIds', default: [] },
+  {
+    path: 'collection.collectedPoemIds',
+    key: 'collectedPoemIds',
+    default: [],
+    sanitize: value => sanitizeIds(value, poemIds),
+  },
 ])
 
 export default createStore({

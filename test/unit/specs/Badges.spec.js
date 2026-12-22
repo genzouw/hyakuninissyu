@@ -141,4 +141,42 @@ describe('Badges.vue', () => {
 
     consoleSpy.mockRestore()
   })
+
+  it.each(['null', '{}', '"abc"', '1'])('unlockedBadgeIds が %s でも画面を表示して削除する', async (saved) => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    localStorageMock.getItem.mockImplementation((key) => (key === 'unlockedBadgeIds' ? saved : null))
+
+    const wrapper = mountBadges()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findAll('.badge-card')).toHaveLength(14)
+    expect(wrapper.vm.unlockedBadgeIds).toEqual([])
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('unlockedBadgeIds')
+  })
+
+  it('unlockedBadgeIds の重複と存在しない ID を除いて保存し直す', () => {
+    localStorageMock.getItem.mockImplementation((key) => (
+      key === 'unlockedBadgeIds' ? '["beginner","beginner","unknown",1]' : null
+    ))
+
+    const wrapper = mountBadges()
+
+    expect(wrapper.vm.unlockedCount).toBe(1)
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('unlockedBadgeIds', '["beginner"]')
+  })
+
+  it('unlockedBadgeIds の保存し直しに失敗しても記録を削除しない', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    localStorageMock.getItem.mockImplementation((key) => (
+      key === 'unlockedBadgeIds' ? '["beginner","beginner"]' : null
+    ))
+    localStorageMock.setItem.mockImplementationOnce(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    const wrapper = mountBadges()
+
+    expect(wrapper.vm.unlockedBadgeIds).toEqual(['beginner'])
+    expect(localStorageMock.removeItem).not.toHaveBeenCalled()
+  })
 })
