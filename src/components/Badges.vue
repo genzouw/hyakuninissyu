@@ -248,7 +248,12 @@ export default {
           }
           this.unlockedBadgeIds = ids
           if (JSON.stringify(ids) !== JSON.stringify(parsed)) {
-            getStorage().setItem('unlockedBadgeIds', JSON.stringify(ids))
+            // 書き込みの失敗をパースの失敗として扱うと、正しい記録まで削除してしまうため分ける
+            try {
+              getStorage().setItem('unlockedBadgeIds', JSON.stringify(ids))
+            } catch (e) {
+              console.error('Failed to write unlockedBadgeIds to localStorage:', e)
+            }
           }
         } catch (e) {
           console.error('Failed to parse unlockedBadgeIds from localStorage:', e)

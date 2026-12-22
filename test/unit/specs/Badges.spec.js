@@ -164,4 +164,19 @@ describe('Badges.vue', () => {
     expect(wrapper.vm.unlockedCount).toBe(1)
     expect(localStorageMock.setItem).toHaveBeenCalledWith('unlockedBadgeIds', '["beginner"]')
   })
+
+  it('unlockedBadgeIds の保存し直しに失敗しても記録を削除しない', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    localStorageMock.getItem.mockImplementation((key) => (
+      key === 'unlockedBadgeIds' ? '["beginner","beginner"]' : null
+    ))
+    localStorageMock.setItem.mockImplementationOnce(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    const wrapper = mountBadges()
+
+    expect(wrapper.vm.unlockedBadgeIds).toEqual(['beginner'])
+    expect(localStorageMock.removeItem).not.toHaveBeenCalled()
+  })
 })
