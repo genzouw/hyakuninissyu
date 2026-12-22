@@ -87,4 +87,15 @@ describe('デイリーチャレンジの記録', () => {
     expect(getCurrentStreak()).toBe(1)
     expect(isTodaysChallengeCompleted()).toBe(true)
   })
+
+  it.each(['2025-12-32', '2025-12-30x'])('保存された完了日 %s は暦日でないので、12 月 30 日の出題の完了で上書きする', (stored) => {
+    window.localStorage.setItem('dailyChallengeLastCompleted', stored)
+    window.localStorage.setItem('dailyChallengeStreak', '5')
+
+    updateStreak(true, '2025-12-30')
+    markTodaysChallengeCompleted('2025-12-30')
+
+    expect(getCurrentStreak()).toBe(1)
+    expect(window.localStorage.getItem('dailyChallengeLastCompleted')).toBe('2025-12-30')
+  })
 })

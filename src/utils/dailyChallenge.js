@@ -17,6 +17,17 @@ function dateToYMD (date) {
 }
 
 /**
+ * YYYY-MM-DD 形式の文字列を Date オブジェクトに変換
+ * 実在しない日付は繰り上がるため、dateToYMD で戻すと元の文字列と一致しない
+ * @param {string} dateString - YYYY-MM-DD形式の日付文字列
+ * @returns {Date} 日付オブジェクト
+ */
+function ymdToDate (dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+/**
  * 今日の日付文字列を取得（YYYY-MM-DD形式）
  * @returns {string} 今日の日付
  */
@@ -94,7 +105,10 @@ export function isTodaysChallengeCompleted () {
  */
 function isCompletedSince (challengeDate) {
   const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
-  return lastCompletedDate >= challengeDate && lastCompletedDate <= getTodayDateString()
+  // 範囲の比較を通った値は null でないので、暦日の検証は最後に行う
+  return lastCompletedDate >= challengeDate &&
+    lastCompletedDate <= getTodayDateString() &&
+    dateToYMD(ymdToDate(lastCompletedDate)) === lastCompletedDate
 }
 
 /**
@@ -133,8 +147,9 @@ export function updateStreak (isSuccess, challengeDate) {
   }
 
   // 出題日の前日を計算
-  const [year, month, day] = challengeDate.split('-').map(Number)
-  const previousDateString = dateToYMD(new Date(year, month - 1, day - 1))
+  const previousDate = ymdToDate(challengeDate)
+  previousDate.setDate(previousDate.getDate() - 1)
+  const previousDateString = dateToYMD(previousDate)
 
   if (lastCompletedDate === previousDateString) {
     // 連続達成
