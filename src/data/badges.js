@@ -1,4 +1,5 @@
 // バッジデータ
+// badge_count のバッジは、他のバッジを判定した後に数えるため末尾に置く
 export const badges = [
   {
     id: 'beginner',
@@ -49,67 +50,11 @@ export const badges = [
     rarity: 'legendary'
   },
   {
-    id: 'perfectionist',
-    name: '完璧主義者',
-    description: '一度も間違えずに10問クリア',
-    icon: '💯',
-    condition: { type: 'perfect_score', count: 10 },
-    rarity: 'rare'
-  },
-  {
-    id: 'speed_demon',
-    name: 'スピードデーモン',
-    description: 'タイムアタックで100秒以内にクリア',
-    icon: '⚡',
-    condition: { type: 'time_attack', time: 100000 },
-    rarity: 'rare'
-  },
-  {
-    id: 'ai_slayer',
-    name: 'AI討伐者',
-    description: 'AIバトルで初勝利',
-    icon: '🤖',
-    condition: { type: 'ai_battle_win', count: 1 },
-    rarity: 'uncommon'
-  },
-  {
-    id: 'ai_master',
-    name: 'AI完全制覇',
-    description: 'AIバトルで10回勝利',
-    icon: '🏆',
-    condition: { type: 'ai_battle_win', count: 10 },
-    rarity: 'legendary'
-  },
-  {
-    id: 'early_bird',
-    name: '早起き鳥',
-    description: '朝6時前にプレイ',
-    icon: '🌅',
-    condition: { type: 'time_of_day', hour: 6 },
-    rarity: 'uncommon'
-  },
-  {
-    id: 'night_owl',
-    name: '夜ふかし猫',
-    description: '深夜0時以降にプレイ',
-    icon: '🌙',
-    condition: { type: 'time_of_day', hour: 0 },
-    rarity: 'uncommon'
-  },
-  {
-    id: 'daily_player',
-    name: '毎日の習慣',
-    description: '7日連続でプレイ',
-    icon: '📅',
-    condition: { type: 'daily_streak', count: 7 },
-    rarity: 'rare'
-  },
-  {
     id: 'collector',
     name: 'コレクター',
-    description: 'バッジを10個獲得',
+    description: 'バッジを6個獲得',
     icon: '🎖️',
-    condition: { type: 'badge_count', count: 10 },
+    condition: { type: 'badge_count', count: 6 },
     rarity: 'legendary'
   }
 ]

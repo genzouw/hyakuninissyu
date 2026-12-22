@@ -174,6 +174,7 @@ import {
   BProgress,
   BProgressBar,
 } from 'bootstrap-vue-next'
+import { badgeJudges } from '../utils/badgeJudges'
 import { getStorage } from '../utils/storage'
 import { sanitizeIds } from '../utils/sanitizeIds'
 import { badges, rarityColors, rarityLabels } from '../data/badges'
@@ -218,7 +219,7 @@ export default {
   },
   mounted () {
     this.loadUnlockedBadges()
-    this.checkAndUnlockCollectionBadges()
+    this.checkAndUnlockBadges()
   },
   methods: {
     isUnlocked (badgeId) {
@@ -263,21 +264,14 @@ export default {
         }
       }
     },
-    // コレクション系バッジのみをチェック・解除するメソッド
-    // NOTE: time_attack, ai_battle_win などの他のバッジタイプは未実装です
-    // 今後、各ゲームモードの終了時に適切なバッジチェックを実装する予定です
-    checkAndUnlockCollectionBadges () {
+    checkAndUnlockBadges () {
       // コレクション数は collection ストアから取得（localStorage 直参照は廃止）
-      const collectionCount = this.$store.getters['collection/collectedCount']
+      const collectedCount = this.$store.getters['collection/collectedCount']
 
-      // コレクション系バッジのみをチェック
       this.badges.forEach(badge => {
-        if (badge.condition.type === 'collection') {
-          if (collectionCount >= badge.condition.count) {
-            if (!this.isUnlocked(badge.id)) {
-              this.unlockBadge(badge.id)
-            }
-          }
+        const judge = badgeJudges[badge.condition.type]
+        if (judge?.(badge.condition, { collectedCount, unlockedCount: this.unlockedCount })) {
+          this.unlockBadge(badge.id)
         }
       })
     },
