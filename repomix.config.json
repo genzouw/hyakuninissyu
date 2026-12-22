@@ -53,7 +53,6 @@
     ".stylelintrc.json",
     ".textlintrc.json",
     ".markuplintrc",
-    ".prettierrc",
     ".typos.toml",
     "knip.jsonc",
     ".gitleaks.toml",
