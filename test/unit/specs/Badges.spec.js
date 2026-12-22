@@ -6,6 +6,7 @@ import { createBootstrap } from 'bootstrap-vue-next'
 import Badges from '@/components/Badges'
 import { badges } from '@/data/badges'
 import { badgeJudges } from '@/utils/badgeJudges'
+import poems from '@/data/poems'
 import collectionModule from '@/store/modules/collection'
 
 // localStorage mock
@@ -197,6 +198,12 @@ describe('Badges.vue', () => {
     const unjudged = badges.filter((badge) => !Object.hasOwn(badgeJudges, badge.condition.type))
 
     expect(unjudged).toEqual([])
+  })
+
+  it('collection の必要数は、歌の総数を超えない', () => {
+    badges
+      .filter((badge) => badge.condition.type === 'collection')
+      .forEach((badge) => expect(badge.condition.count).toBeLessThanOrEqual(poems.length))
   })
 
   it('badge_count の必要数は、それ以外のバッジの数を超えない', () => {
