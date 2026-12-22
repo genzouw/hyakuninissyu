@@ -88,8 +88,9 @@
                 </button>
               </div>
               <small class="form-text text-muted mt-2">
-                やさしい: AIの正答率 約60% / ふつう: AIの正答率 約75% /
-                むずかしい: AIの正答率 約90%
+                やさしい: AIの正答率 約{{ aiAccuracyPercents.easy }}% /
+                ふつう: AIの正答率 約{{ aiAccuracyPercents.normal }}% /
+                むずかしい: AIの正答率 約{{ aiAccuracyPercents.hard }}%
               </small>
             </div>
 
@@ -202,7 +203,7 @@
                 >
                   <button
                     class="btn btn-outline-primary btn-lg btn-block choice-btn"
-                    :disabled="!canAnswer"
+                    :disabled="choicesDisabled"
                     @click="selectAnswer(index)"
                   >
                     {{ choice }}
@@ -270,6 +271,13 @@ import _ from 'underscore'
 import poems from '@/data/poems'
 import { useSpeech } from '@/composables/useSpeech'
 
+// 難易度ごとの AI の正答率。対戦の判定と難易度の説明文の両方が参照する
+const AI_ACCURACY = {
+  easy: 0.5,
+  normal: 0.75,
+  hard: 0.95,
+}
+
 export default {
   setup () {
     const { enableSpeak, toggleSpeak, speakText } = useSpeech()
@@ -320,13 +328,16 @@ export default {
     }
   },
   computed: {
+    // 回答不可の場合（カウントダウン中など）と、回答済みの場合は選べない
+    // （回答は 1 問につき 1 回。誤答後の総当たりを防ぐ）
+    choicesDisabled () {
+      return !this.canAnswer || this.playerAnswerTime !== null
+    },
     aiAccuracy () {
-      const accuracyMap = {
-        easy: 0.5, // 50% - 弱い
-        normal: 0.75, // 75% - 普通
-        hard: 0.95, // 95% - 強い
-      }
-      return accuracyMap[this.difficulty] || 0.75
+      return AI_ACCURACY[this.difficulty] || 0.75
+    },
+    aiAccuracyPercents () {
+      return _.mapObject(AI_ACCURACY, (accuracy) => Math.round(accuracy * 100))
     },
     aiDelayRange () {
       const delayMap = {
@@ -426,8 +437,8 @@ export default {
       }, 1000)
     },
     selectAnswer (index) {
-      // 回答不可の場合（カウントダウン中など）は何もしない
-      if (!this.canAnswer || this.roundFinished) {
+      // 選択肢を選べない状態と、ラウンド終了後は何もしない
+      if (this.choicesDisabled || this.roundFinished) {
         return
       }
 
