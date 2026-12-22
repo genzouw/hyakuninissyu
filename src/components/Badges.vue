@@ -175,6 +175,7 @@ import {
   BProgressBar,
 } from 'bootstrap-vue-next'
 import { getStorage } from '../utils/storage'
+import { sanitizeIds } from '../utils/sanitizeIds'
 import { badges, rarityColors, rarityLabels } from '../data/badges'
 
 export default {
@@ -238,7 +239,17 @@ export default {
       const saved = getStorage().getItem('unlockedBadgeIds')
       if (saved) {
         try {
-          this.unlockedBadgeIds = JSON.parse(saved)
+          const parsed = JSON.parse(saved)
+          const ids = sanitizeIds(parsed, new Set(this.badges.map(b => b.id)))
+          if (ids === undefined) {
+            console.error('Invalid unlockedBadgeIds in localStorage')
+            getStorage().removeItem('unlockedBadgeIds')
+            return
+          }
+          this.unlockedBadgeIds = ids
+          if (JSON.stringify(ids) !== JSON.stringify(parsed)) {
+            getStorage().setItem('unlockedBadgeIds', JSON.stringify(ids))
+          }
         } catch (e) {
           console.error('Failed to parse unlockedBadgeIds from localStorage:', e)
           // エラー発生時はデータをクリアして初期化

@@ -11,6 +11,9 @@
 //     { path: 'collection.collectedPoemIds', key: 'collectedPoemIds', default: [] }
 //   ])
 //
+// `sanitize(value)` を指定すると、読み込んだ値を検証・正規化する。
+// undefined を返した値は削除して default を使い、値が変わった場合は正規化後の値で上書きする。
+//
 // オプション `options.storage` を渡すとテスト時に独自ストレージを注入できる。
 
 import { getStorage } from '../../utils/storage'
@@ -29,14 +32,28 @@ function setByPath (obj, path, value) {
   if (parent != null) parent[last] = value
 }
 
-function readFromStorage (storage, key, fallback) {
+function removeFromStorage (storage, key) {
+  if (typeof storage.removeItem === 'function') storage.removeItem(key)
+}
+
+function readFromStorage (storage, { key, default: fallback, sanitize }) {
   try {
     const raw = storage.getItem(key)
     if (raw == null) return fallback
-    return JSON.parse(raw)
+    const parsed = JSON.parse(raw)
+    if (!sanitize) return parsed
+    const value = sanitize(parsed)
+    if (value === undefined) {
+      console.error('persistence: invalid value in localStorage key "' + key + '"')
+      removeFromStorage(storage, key)
+      return fallback
+    }
+    const serialized = JSON.stringify(value)
+    if (serialized !== JSON.stringify(parsed)) writeToStorage(storage, key, serialized)
+    return value
   } catch (e) {
     console.error('persistence: failed to parse localStorage key "' + key + '":', e)
-    if (typeof storage.removeItem === 'function') storage.removeItem(key)
+    removeFromStorage(storage, key)
     return fallback
   }
 }
@@ -58,7 +75,7 @@ export default function createPersistencePlugin (paths, options) {
     // replaceState で一括反映する。これにより各モジュールに HYDRATE mutation を実装する必要がなくなる。
     const merged = JSON.parse(JSON.stringify(store.state))
     paths.forEach(entry => {
-      const value = readFromStorage(storage, entry.key, entry.default)
+      const value = readFromStorage(storage, entry)
       setByPath(merged, entry.path, value)
     })
     store.replaceState(merged)
