@@ -57,7 +57,7 @@ describe('dailyChallenge utilities', () => {
       author: `Author ${i + 1}`
     }))
 
-    const selectedPoems = getTodaysChallengePoems(poems)
+    const selectedPoems = getTodaysChallengePoems(poems, '2026-01-01')
     expect(selectedPoems).toHaveLength(5)
   })
 
@@ -69,10 +69,14 @@ describe('dailyChallenge utilities', () => {
       author: `Author ${i + 1}`
     }))
 
-    const selected1 = getTodaysChallengePoems(poems)
-    const selected2 = getTodaysChallengePoems(poems)
+    const selected1 = getTodaysChallengePoems(poems, '2026-01-01')
+    const selected2 = getTodaysChallengePoems(poems, '2026-01-01')
 
     expect(selected1.map(p => p.id)).toEqual(selected2.map(p => p.id))
+
+    // 引数の出題日ではなく今日の日付で選ぶ実装を検知する
+    const nextDay = getTodaysChallengePoems(poems, '2026-01-02')
+    expect(nextDay.map(p => p.id)).not.toEqual(selected1.map(p => p.id))
   })
 
   // Note: localStorage tests are skipped in unit tests as localStorage is a browser API

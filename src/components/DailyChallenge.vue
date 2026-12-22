@@ -165,6 +165,7 @@
 import _ from 'underscore'
 import poems from '@/data/poems'
 import {
+  getTodayDateString,
   getTodaysChallengePoems,
   isTodaysChallengeCompleted,
   getCurrentStreak,
@@ -184,6 +185,8 @@ export default {
   data () {
     return {
       alreadyCompleted: false,
+      // 解答中に日付が変わっても、出題した日の分として記録する
+      challengeDate: getTodayDateString(),
       currentQuestionIndex: 0,
       score: 0,
       newlyCollectedCount: 0,
@@ -214,7 +217,7 @@ export default {
       this.startCountdown()
     } else {
       // 今日のチャレンジ用の5首を取得
-      const todaysPoems = getTodaysChallengePoems(poems)
+      const todaysPoems = getTodaysChallengePoems(poems, this.challengeDate)
       this.questionList = todaysPoems.map((poem) => ({
         ...poem,
         choices: [],
@@ -270,10 +273,10 @@ export default {
         // 全問終了
         const isSuccess = this.score === 5
         const previousStreak = this.currentStreak
-        updateStreak(isSuccess)
+        updateStreak(isSuccess, this.challengeDate)
 
         if (isSuccess) {
-          markTodaysChallengeCompleted()
+          markTodaysChallengeCompleted(this.challengeDate)
         }
 
         const newStreak = getCurrentStreak()

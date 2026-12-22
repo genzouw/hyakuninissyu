@@ -17,6 +17,17 @@ function dateToYMD (date) {
 }
 
 /**
+ * YYYY-MM-DD 形式の文字列を Date オブジェクトに変換
+ * 実在しない日付は繰り上がるため、dateToYMD で戻すと元の文字列と一致しない
+ * @param {string} dateString - YYYY-MM-DD形式の日付文字列
+ * @returns {Date} 日付オブジェクト
+ */
+function ymdToDate (dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+/**
  * 今日の日付文字列を取得（YYYY-MM-DD形式）
  * @returns {string} 今日の日付
  */
@@ -53,13 +64,13 @@ export function createSeededRandom (seed) {
 }
 
 /**
- * 今日のデイリーチャレンジ用の5首を選出
+ * 指定した日のデイリーチャレンジ用の5首を選出
  * @param {Array} allPoems - 全100首の歌配列
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
  * @returns {Array} 選出された5首の配列
  */
-export function getTodaysChallengePoems (allPoems) {
-  const todayString = getTodayDateString()
-  const seed = generateSeedFromDate(todayString)
+export function getTodaysChallengePoems (allPoems, challengeDate) {
+  const seed = generateSeedFromDate(challengeDate)
   const random = createSeededRandom(seed)
 
   // Fisher-Yates シャッフルで5首を選出
@@ -87,11 +98,27 @@ export function isTodaysChallengeCompleted () {
 }
 
 /**
- * 今日のチャレンジ完了をマーク
+ * 出題日以降の分を完了済みかチェック（別のタブで先に終えた場合など）
+ * 不正な値や、端末の時計が進んでいたときの未来の日付は、完了済みとして扱わない
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ * @returns {boolean} 完了していればtrue
  */
-export function markTodaysChallengeCompleted () {
-  const todayString = getTodayDateString()
-  getStorage().setItem('dailyChallengeLastCompleted', todayString)
+function isCompletedSince (challengeDate) {
+  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
+  // 範囲の比較を通った値は null でないので、暦日の検証は最後に行う
+  return lastCompletedDate >= challengeDate &&
+    lastCompletedDate <= getTodayDateString() &&
+    dateToYMD(ymdToDate(lastCompletedDate)) === lastCompletedDate
+}
+
+/**
+ * 指定した日のチャレンジ完了をマーク
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ */
+export function markTodaysChallengeCompleted (challengeDate) {
+  // 完了日を過去へ戻さない
+  if (isCompletedSince(challengeDate)) return
+  getStorage().setItem('dailyChallengeLastCompleted', challengeDate)
 }
 
 /**
@@ -106,10 +133,10 @@ export function getCurrentStreak () {
 
 /**
  * ストリークを更新
- * @param {boolean} isSuccess - 今日のチャレンジが成功したか
+ * @param {boolean} isSuccess - チャレンジが成功したか
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
  */
-export function updateStreak (isSuccess) {
-  const todayString = getTodayDateString()
+export function updateStreak (isSuccess, challengeDate) {
   const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
   const currentStreak = getCurrentStreak()
 
@@ -119,16 +146,16 @@ export function updateStreak (isSuccess) {
     return
   }
 
-  // 昨日の日付を計算
-  const yesterday = new Date()
-  yesterday.setDate(yesterday.getDate() - 1)
-  const yesterdayString = dateToYMD(yesterday)
+  // 出題日の前日を計算
+  const previousDate = ymdToDate(challengeDate)
+  previousDate.setDate(previousDate.getDate() - 1)
+  const previousDateString = dateToYMD(previousDate)
 
-  if (lastCompletedDate === yesterdayString) {
+  if (lastCompletedDate === previousDateString) {
     // 連続達成
     getStorage().setItem('dailyChallengeStreak', String(currentStreak + 1))
-  } else if (lastCompletedDate === todayString) {
-    // 今日既に完了済み（ストリークは変更なし）
+  } else if (isCompletedSince(challengeDate)) {
+    // 出題日以降の分を既に完了済み（ストリークは変更なし）
   } else {
     // 連続ではない（新規スタート）
     getStorage().setItem('dailyChallengeStreak', '1')

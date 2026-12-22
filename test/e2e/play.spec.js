@@ -80,3 +80,27 @@ test('デイリーチャレンジ: 全問正解すると結果が表示され、
   await expect(page.getByText('今日のチャレンジクリア！')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('デイリーチャレンジ: 解答中に日付が変わっても、出題日の分として記録し、翌日の分を遊べる', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 31, 23, 58))
+  await page.addInitScript(() => {
+    if (window.localStorage.getItem('dailyChallengeLastCompleted')) return
+    window.localStorage.setItem('dailyChallengeLastCompleted', '2026-01-30')
+    window.localStorage.setItem('dailyChallengeStreak', '3')
+  })
+
+  await page.goto('/daily-challenge', { waitUntil: 'domcontentloaded' })
+  for (let number = 1; number <= 5; number++) {
+    await expect(page.getByText(`${number} / 5`, { exact: true })).toBeVisible()
+    if (number === 5) await page.clock.setFixedTime(new Date(2026, 1, 1, 0, 1))
+    await answerQuestion(page, { correct: true })
+  }
+
+  // 1 月 30 日までの 3 日連続に、1 月 31 日の分が加わる
+  await expect(page).toHaveURL(/\/daily-challenge-result\/5\/4\/3\/5$/)
+
+  // 2 月 1 日の分はまだ遊んでいない
+  await page.goto('/daily-challenge', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByText('1 / 5', { exact: true })).toBeVisible()
+  await expect(page.getByText('4日連続')).toBeVisible()
+})
