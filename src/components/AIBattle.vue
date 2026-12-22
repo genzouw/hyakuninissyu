@@ -203,7 +203,7 @@
                 >
                   <button
                     class="btn btn-outline-primary btn-lg btn-block choice-btn"
-                    :disabled="!canAnswer || playerAnswerTime !== null"
+                    :disabled="choicesDisabled"
                     @click="selectAnswer(index)"
                   >
                     {{ choice }}
@@ -328,6 +328,11 @@ export default {
     }
   },
   computed: {
+    // 回答不可の場合（カウントダウン中など）と、回答済みの場合は選べない
+    // （回答は 1 問につき 1 回。誤答後の総当たりを防ぐ）
+    choicesDisabled () {
+      return !this.canAnswer || this.playerAnswerTime !== null
+    },
     aiAccuracy () {
       return AI_ACCURACY[this.difficulty] || 0.75
     },
@@ -432,13 +437,8 @@ export default {
       }, 1000)
     },
     selectAnswer (index) {
-      // 回答不可の場合（カウントダウン中など）と、回答済みの場合は何もしない
-      // （回答は 1 問につき 1 回。誤答後の総当たりを防ぐ）
-      if (
-        !this.canAnswer ||
-        this.roundFinished ||
-        this.playerAnswerTime !== null
-      ) {
+      // 選択肢を選べない状態と、ラウンド終了後は何もしない
+      if (this.choicesDisabled || this.roundFinished) {
         return
       }
 
