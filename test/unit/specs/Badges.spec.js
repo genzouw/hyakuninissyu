@@ -4,6 +4,8 @@ import { mount } from '@vue/test-utils'
 import { createStore as createVuexStore } from 'vuex'
 import { createBootstrap } from 'bootstrap-vue-next'
 import Badges from '@/components/Badges'
+import { badges } from '@/data/badges'
+import { badgeJudges } from '@/utils/badgeJudges'
 import collectionModule from '@/store/modules/collection'
 
 // localStorage mock
@@ -50,7 +52,7 @@ describe('Badges.vue', () => {
 
   it('should calculate total badges correctly', () => {
     const wrapper = mountBadges()
-    expect(wrapper.vm.totalBadges).toBe(14)
+    expect(wrapper.vm.totalBadges).toBe(7)
   })
 
   it('should calculate unlocked count correctly', () => {
@@ -62,7 +64,7 @@ describe('Badges.vue', () => {
   it('should calculate badge rate correctly', () => {
     const wrapper = mountBadges()
     wrapper.vm.unlockedBadgeIds = ['beginner', 'learner']
-    expect(wrapper.vm.badgeRate).toBe(14) // 2/14 = 14.28% -> 14%
+    expect(wrapper.vm.badgeRate).toBe(29) // 2/7 = 28.57% -> 29%
   })
 
   it('should identify unlocked badges', () => {
@@ -83,7 +85,7 @@ describe('Badges.vue', () => {
   it('should show all badges when filter is "all"', () => {
     const wrapper = mountBadges()
     wrapper.vm.rarityFilter = 'all'
-    expect(wrapper.vm.filteredBadges.length).toBe(14)
+    expect(wrapper.vm.filteredBadges.length).toBe(7)
   })
 
   it('should show badge detail when Enter key is pressed on badge card', async () => {
@@ -149,7 +151,7 @@ describe('Badges.vue', () => {
     const wrapper = mountBadges()
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.findAll('.badge-card')).toHaveLength(14)
+    expect(wrapper.findAll('.badge-card')).toHaveLength(7)
     expect(wrapper.vm.unlockedBadgeIds).toEqual([])
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('unlockedBadgeIds')
   })
@@ -178,5 +180,30 @@ describe('Badges.vue', () => {
 
     expect(wrapper.vm.unlockedBadgeIds).toEqual(['beginner'])
     expect(localStorageMock.removeItem).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [4, []],
+    [5, ['beginner']],
+    [99, ['beginner', 'learner', 'enthusiast', 'apprentice', 'poet']],
+    [100, ['beginner', 'learner', 'enthusiast', 'apprentice', 'poet', 'master', 'collector']],
+  ])('%i 首おぼえたときに条件を満たすバッジだけを解除する', (count, expected) => {
+    const wrapper = mountBadges(Array.from({ length: count }, (_, i) => i + 1))
+
+    expect(wrapper.vm.unlockedBadgeIds).toEqual(expected)
+  })
+
+  it('すべてのバッジの condition.type に判定がある', () => {
+    const unjudged = badges.filter((badge) => !Object.hasOwn(badgeJudges, badge.condition.type))
+
+    expect(unjudged).toEqual([])
+  })
+
+  it('badge_count の必要数は、それ以外のバッジの数を超えない', () => {
+    const others = badges.filter((badge) => badge.condition.type !== 'badge_count')
+
+    badges
+      .filter((badge) => badge.condition.type === 'badge_count')
+      .forEach((badge) => expect(badge.condition.count).toBeLessThanOrEqual(others.length))
   })
 })
