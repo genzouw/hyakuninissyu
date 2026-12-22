@@ -53,13 +53,13 @@ export function createSeededRandom (seed) {
 }
 
 /**
- * 今日のデイリーチャレンジ用の5首を選出
+ * 指定した日のデイリーチャレンジ用の5首を選出
  * @param {Array} allPoems - 全100首の歌配列
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
  * @returns {Array} 選出された5首の配列
  */
-export function getTodaysChallengePoems (allPoems) {
-  const todayString = getTodayDateString()
-  const seed = generateSeedFromDate(todayString)
+export function getTodaysChallengePoems (allPoems, challengeDate) {
+  const seed = generateSeedFromDate(challengeDate)
   const random = createSeededRandom(seed)
 
   // Fisher-Yates シャッフルで5首を選出
@@ -87,11 +87,24 @@ export function isTodaysChallengeCompleted () {
 }
 
 /**
- * 今日のチャレンジ完了をマーク
+ * 出題日以降の分を完了済みかチェック（別のタブで先に終えた場合など）
+ * 不正な値や、端末の時計が進んでいたときの未来の日付は、完了済みとして扱わない
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ * @returns {boolean} 完了していればtrue
  */
-export function markTodaysChallengeCompleted () {
-  const todayString = getTodayDateString()
-  getStorage().setItem('dailyChallengeLastCompleted', todayString)
+function isCompletedSince (challengeDate) {
+  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
+  return lastCompletedDate >= challengeDate && lastCompletedDate <= getTodayDateString()
+}
+
+/**
+ * 指定した日のチャレンジ完了をマーク
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ */
+export function markTodaysChallengeCompleted (challengeDate) {
+  // 完了日を過去へ戻さない
+  if (isCompletedSince(challengeDate)) return
+  getStorage().setItem('dailyChallengeLastCompleted', challengeDate)
 }
 
 /**
@@ -106,10 +119,10 @@ export function getCurrentStreak () {
 
 /**
  * ストリークを更新
- * @param {boolean} isSuccess - 今日のチャレンジが成功したか
+ * @param {boolean} isSuccess - チャレンジが成功したか
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
  */
-export function updateStreak (isSuccess) {
-  const todayString = getTodayDateString()
+export function updateStreak (isSuccess, challengeDate) {
   const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
   const currentStreak = getCurrentStreak()
 
@@ -119,16 +132,15 @@ export function updateStreak (isSuccess) {
     return
   }
 
-  // 昨日の日付を計算
-  const yesterday = new Date()
-  yesterday.setDate(yesterday.getDate() - 1)
-  const yesterdayString = dateToYMD(yesterday)
+  // 出題日の前日を計算
+  const [year, month, day] = challengeDate.split('-').map(Number)
+  const previousDateString = dateToYMD(new Date(year, month - 1, day - 1))
 
-  if (lastCompletedDate === yesterdayString) {
+  if (lastCompletedDate === previousDateString) {
     // 連続達成
     getStorage().setItem('dailyChallengeStreak', String(currentStreak + 1))
-  } else if (lastCompletedDate === todayString) {
-    // 今日既に完了済み（ストリークは変更なし）
+  } else if (isCompletedSince(challengeDate)) {
+    // 出題日以降の分を既に完了済み（ストリークは変更なし）
   } else {
     // 連続ではない（新規スタート）
     getStorage().setItem('dailyChallengeStreak', '1')

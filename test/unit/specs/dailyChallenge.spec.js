@@ -57,7 +57,7 @@ describe('dailyChallenge utilities', () => {
       author: `Author ${i + 1}`
     }))
 
-    const selectedPoems = getTodaysChallengePoems(poems)
+    const selectedPoems = getTodaysChallengePoems(poems, '2026-01-01')
     expect(selectedPoems).toHaveLength(5)
   })
 
@@ -69,8 +69,8 @@ describe('dailyChallenge utilities', () => {
       author: `Author ${i + 1}`
     }))
 
-    const selected1 = getTodaysChallengePoems(poems)
-    const selected2 = getTodaysChallengePoems(poems)
+    const selected1 = getTodaysChallengePoems(poems, '2026-01-01')
+    const selected2 = getTodaysChallengePoems(poems, '2026-01-01')
 
     expect(selected1.map(p => p.id)).toEqual(selected2.map(p => p.id))
   })

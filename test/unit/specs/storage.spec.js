@@ -2,6 +2,7 @@ import { getStorage } from '../../../src/utils/storage'
 import {
   getCurrentStreak,
   isTodaysChallengeCompleted,
+  getTodayDateString,
   markTodaysChallengeCompleted,
   updateStreak,
 } from '../../../src/utils/dailyChallenge'
@@ -43,21 +44,47 @@ describe('デイリーチャレンジの記録', () => {
 
   it('完了を記録すると当日は完了済みになる', () => {
     expect(isTodaysChallengeCompleted()).toBe(false)
-    markTodaysChallengeCompleted()
+    markTodaysChallengeCompleted(getTodayDateString())
     expect(isTodaysChallengeCompleted()).toBe(true)
   })
 
   it('連続で成功すると日数が増え、失敗すると 0 に戻る', () => {
     expect(getCurrentStreak()).toBe(0)
-    updateStreak(true)
-    markTodaysChallengeCompleted()
+    updateStreak(true, getTodayDateString())
+    markTodaysChallengeCompleted(getTodayDateString())
     expect(getCurrentStreak()).toBe(1)
 
     jest.setSystemTime(new Date(2026, 0, 2, 12))
-    updateStreak(true)
+    updateStreak(true, getTodayDateString())
     expect(getCurrentStreak()).toBe(2)
 
-    updateStreak(false)
+    updateStreak(false, getTodayDateString())
     expect(getCurrentStreak()).toBe(0)
+  })
+
+  it.each([
+    ['出題日の分', '2025-12-30'],
+    ['出題日より後で今日より前の分', '2025-12-31'],
+    ['今日の分', '2026-01-01'],
+  ])('別のタブで%sを完了済みなら、12 月 30 日の出題の完了で記録を変えない', (_, lastCompleted) => {
+    window.localStorage.setItem('dailyChallengeLastCompleted', lastCompleted)
+    window.localStorage.setItem('dailyChallengeStreak', '5')
+
+    updateStreak(true, '2025-12-30')
+    markTodaysChallengeCompleted('2025-12-30')
+
+    expect(getCurrentStreak()).toBe(5)
+    expect(window.localStorage.getItem('dailyChallengeLastCompleted')).toBe(lastCompleted)
+  })
+
+  it.each(['broken', '2026-01-02'])('保存された完了日が %s なら、今日の完了で上書きする', (stored) => {
+    window.localStorage.setItem('dailyChallengeLastCompleted', stored)
+    window.localStorage.setItem('dailyChallengeStreak', '5')
+
+    updateStreak(true, '2026-01-01')
+    markTodaysChallengeCompleted('2026-01-01')
+
+    expect(getCurrentStreak()).toBe(1)
+    expect(isTodaysChallengeCompleted()).toBe(true)
   })
 })
