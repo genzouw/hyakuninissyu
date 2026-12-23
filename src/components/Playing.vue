@@ -52,7 +52,7 @@
         <div class="row justify-content-center">
           <div class="col-sm-12">
             <button
-              class="btn btn-lg btn-primary btn-block"
+              class="btn btn-lg btn-primary w-100"
               :disabled="thinking"
               @click.prevent="clickNext"
             >
