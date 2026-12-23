@@ -20,6 +20,9 @@ import NotFound from '@/components/NotFound'
 // - daily-challenge-result の [0-5]: DailyChallenge.vue の 1 日の問題数
 const router = createRouter({
   history: createWebHistory(),
+  // 戻る・進むでは元の位置を、それ以外の画面遷移では先頭を表示する。
+  // Bootstrap が :root に scroll-behavior: smooth を指定しているため、instant を明示して遷移時のアニメーションを止める
+  scrollBehavior: (to, from, savedPosition) => ({ ...(savedPosition ?? { left: 0, top: 0 }), behavior: 'instant' }),
   routes: [
     {
       path: '/',
