@@ -152,7 +152,7 @@
                 </p>
                 <div
                   v-if="aiWrong"
-                  class="mt-2 badge badge-warning text-dark"
+                  class="mt-2 badge bg-warning text-dark"
                 >
                   お手つき！
                 </div>
@@ -202,7 +202,7 @@
                   class="col-md-6 mb-3"
                 >
                   <button
-                    class="btn btn-outline-primary btn-lg btn-block choice-btn"
+                    class="btn btn-outline-primary btn-lg w-100 choice-btn"
                     :disabled="choicesDisabled"
                     @click="selectAnswer(index)"
                   >
@@ -221,7 +221,7 @@
                   class="col-md-6 mb-3"
                 >
                   <button
-                    class="btn btn-lg btn-block choice-btn"
+                    class="btn btn-lg w-100 choice-btn"
                     :class="{
                       'btn-success': index === correctAnswerIndex,
                       'btn-outline-secondary': index !== correctAnswerIndex,

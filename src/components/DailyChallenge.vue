@@ -52,7 +52,7 @@
           <h2>📅 今日のチャレンジ</h2>
         </div>
         <div class="col-auto">
-          <span class="badge badge-primary badge-lg">
+          <span class="badge text-bg-primary badge-lg">
             {{ currentQuestionIndex + 1 }} / 5
           </span>
         </div>
@@ -110,7 +110,7 @@
           <div class="row justify-content-center">
             <div class="col-sm-12">
               <button
-                class="btn btn-lg btn-primary btn-block"
+                class="btn btn-lg btn-primary w-100"
                 :disabled="thinking"
                 @click="clickNext"
               >
