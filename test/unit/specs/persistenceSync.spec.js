@@ -63,6 +63,14 @@ describe('別のタブの変更の取り込み', () => {
     expect(window.localStorage.getItem('ids')).toBe('[1]')
   })
 
+  it('default が無い entry は、保存値が無ければ undefined で初期化する', () => {
+    const store = createStore({
+      modules: { collection: { namespaced: true, state: () => ({ ids: [] }) } },
+      plugins: [createPersistencePlugin([{ path: 'collection.ids', key: 'ids' }])],
+    })
+    expect(store.state.collection.ids).toBeUndefined()
+  })
+
   it('関係のないキーと別のストレージの通知では state を変えない', () => {
     const store = createTestStore()
     window.localStorage.setItem('ids', '[1]')

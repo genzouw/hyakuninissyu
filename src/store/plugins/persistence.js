@@ -84,7 +84,8 @@ export default function createPersistencePlugin (paths, options) {
         // eslint-disable-next-line security/detect-object-injection
         next[moduleName] = { ...next[moduleName] }
         // default の配列が state と共有されて書き換わらないよう、複製した値を入れる
-        setByPath(next, entry.path, JSON.parse(serialized))
+        // default を省略した entry は保存値が無いと undefined になり、JSON.parse できない
+        setByPath(next, entry.path, serialized === undefined ? undefined : JSON.parse(serialized))
         lastSerialized[entry.key] = serialized
       })
       store.replaceState(next)
