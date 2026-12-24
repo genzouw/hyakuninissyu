@@ -76,6 +76,8 @@ export default function createPersistencePlugin (paths, options) {
 
     // storage の値を state へ取り込む。replaceState で反映するため、各モジュールに HYDRATE mutation は要らない。
     // 取り込まないモジュールは同じオブジェクトのまま引き継ぐ。
+    // 保存に失敗した値は state にしか残らないため、別のタブの通知を取り込むと失われる。
+    // 未保存分を合成すると clear() の扱いが複雑になるため、許容している。
     const load = (entries) => {
       const next = { ...store.state }
       entries.forEach(entry => {
