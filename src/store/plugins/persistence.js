@@ -1,6 +1,6 @@
 // localStorage との同期を担う Vuex プラグイン。
 // paths で渡したドット区切り state パスを localStorage の key に対応付け、
-// hydration（起動時読み込み）と mutation 後の永続化を一括で扱う。
+// hydration（起動時読み込み）、mutation 後の永続化、別のタブの変更の取り込みを一括で扱う。
 //
 // 制約:
 //   - パスは必ず `<moduleName>.<stateKey>` の 2 階層形式で指定する必要があります。
@@ -71,17 +71,40 @@ export default function createPersistencePlugin (paths, options) {
   return function plugin (store) {
     const storage = opts.storage || getStorage()
 
-    // hydration: 既存 state をディープクローンし paths の値だけ localStorage で上書き、
-    // replaceState で一括反映する。これにより各モジュールに HYDRATE mutation を実装する必要がなくなる。
-    const merged = JSON.parse(JSON.stringify(store.state))
-    paths.forEach(entry => {
-      const value = readFromStorage(storage, entry)
-      setByPath(merged, entry.path, value)
+    // storage と最後に揃えた値の JSON。同じ値の書き込みを省くために使う
+    const lastSerialized = {}
+
+    // storage の値を state へ取り込む。replaceState で反映するため、各モジュールに HYDRATE mutation は要らない。
+    // 取り込まないモジュールは同じオブジェクトのまま引き継ぐ。
+    // 保存に失敗した値は state にしか残らないため、別のタブの通知を取り込むと失われる。
+    // 未保存分を合成すると clear() の扱いが複雑になるため、許容している。
+    const load = (entries) => {
+      const next = { ...store.state }
+      entries.forEach(entry => {
+        const serialized = JSON.stringify(readFromStorage(storage, entry))
+        const [moduleName] = entry.path.split('.')
+        // eslint-disable-next-line security/detect-object-injection
+        next[moduleName] = { ...next[moduleName] }
+        // default の配列が state と共有されて書き換わらないよう、複製した値を入れる
+        // default を省略した entry は保存値が無いと undefined になり、JSON.parse できない
+        setByPath(next, entry.path, serialized === undefined ? undefined : JSON.parse(serialized))
+        lastSerialized[entry.key] = serialized
+      })
+      store.replaceState(next)
+    }
+
+    // hydration: 起動時の読み込み
+    load(paths)
+
+    // 別のタブが保存した値を取り込む。取り込まないと、次の保存で別のタブの記録を古い値で上書きする。
+    // storage イベントは書き込んだタブ自身には届かない。clear() のときは key が null になる。
+    window.addEventListener('storage', (event) => {
+      if (event.storageArea !== storage) return
+      const changed = paths.filter(entry => event.key === null || event.key === entry.key)
+      if (changed.length > 0) load(changed)
     })
-    store.replaceState(merged)
 
     // 永続化: 値が前回と同一の場合は書き込みをスキップしてオーバーヘッドを減らす
-    const lastSerialized = {}
     store.subscribe((mutation, state) => {
       paths.forEach(entry => {
         const value = getByPath(state, entry.path)
