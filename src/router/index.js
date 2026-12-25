@@ -33,31 +33,37 @@ const router = createRouter({
       path: '/playing/:countOfQuestions([1-9]\\d?|100)',
       name: 'Playing',
       component: Playing,
+      meta: { title: '通常モード' },
     },
     {
       path: '/gameSet/:countOfQuestions([1-9]\\d?|100)/:score(\\d{1,2}|100)',
       name: 'GameSet',
       component: GameSet,
+      meta: { title: '通常モードの結果' },
     },
     {
       path: '/time-attack',
       name: 'TimeAttack',
       component: TimeAttack,
+      meta: { title: 'タイムアタック' },
     },
     {
       path: '/time-attack-result/:timeMs(\\d+)/:score(\\d{1,2}|100)',
       name: 'TimeAttackResult',
       component: TimeAttackResult,
+      meta: { title: 'タイムアタックの結果' },
     },
     {
       path: '/ai-battle',
       name: 'AIBattle',
       component: AIBattle,
+      meta: { title: 'AI対戦' },
     },
     {
       path: '/ai-battle-result/:playerScore(\\d+)/:aiScore(\\d+)/:totalQuestions([1-9]\\d*)/:difficulty(easy|normal|hard)',
       name: 'AIBattleResult',
       component: AIBattleResult,
+      meta: { title: 'AI対戦の結果' },
       // 既定では大文字・小文字を区別せず、HARD などの未知の難易度も一致するため
       sensitive: true,
     },
@@ -65,27 +71,32 @@ const router = createRouter({
       path: '/badges',
       name: 'Badges',
       component: Badges,
+      meta: { title: 'バッジコレクション' },
     },
     {
       path: '/collection',
       name: 'Collection',
       component: Collection,
+      meta: { title: 'コレクション図鑑' },
     },
     {
       path: '/daily-challenge',
       name: 'DailyChallenge',
       component: DailyChallenge,
+      meta: { title: 'デイリーチャレンジ' },
     },
     {
       path: '/daily-challenge-result/:score([0-5])/:streak(\\d+)/:previousStreak(\\d+)/:newlyCollectedCount([0-5])?',
       name: 'DailyChallengeResult',
       component: DailyChallengeResult,
+      meta: { title: 'デイリーチャレンジの結果' },
     },
     // 上のどれにも一致しない URL を受けるため、末尾に置く
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
       component: NotFound,
+      meta: { title: 'ページがみつかりませんでした' },
     },
   ],
 })
