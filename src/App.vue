@@ -48,6 +48,7 @@
 // 名前空間 import で回避する。
 import * as unhead from '@unhead/vue'
 import { BNavbar } from 'bootstrap-vue-next'
+import { useRoute } from 'vue-router'
 import { TWITTER_SHARE_URL } from './constants/url'
 
 export default {
@@ -56,8 +57,10 @@ export default {
     BNavbar,
   },
   setup () {
+    const route = useRoute()
     unhead.useHead({
-      title: 'ひゃくにんいっしゅをおぼえよう',
+      title: () => route.meta.title,
+      titleTemplate: (title) => title ? `${title} | ひゃくにんいっしゅをおぼえよう` : 'ひゃくにんいっしゅをおぼえよう',
       meta: [
         { 'http-equiv': 'Content-Type', content: 'text/html; charset=utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
