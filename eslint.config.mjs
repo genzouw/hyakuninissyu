@@ -20,7 +20,8 @@ export default [
     ],
   },
 
-  ...neostandard(),
+  // neostandard は files に指定しない限り .js / .cjs / .mjs / .jsx だけを検査するため、.vue を加える
+  ...neostandard({ files: ['**/*.vue'] }),
 
   pluginSecurity.configs.recommended,
   pluginRegexp.configs['flat/recommended'],

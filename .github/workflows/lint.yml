@@ -49,6 +49,11 @@ jobs:
       - name: Run ESLint
         run: bun run lint:eslint
 
+      # ルールの適用先から .vue が外れても lint は成功するため、neostandard だけが設定するルールで確かめる
+      - name: Verify neostandard rules apply to .vue
+        shell: bash
+        run: bun x eslint --print-config src/App.vue | jq -e '.rules.eqeqeq[0] == 2'
+
   stylelint:
     name: Stylelint
     runs-on: ubuntu-latest
