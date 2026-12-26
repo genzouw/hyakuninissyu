@@ -314,6 +314,7 @@
       ],
       "matchFileNames": [
         ".github/workflows/deploy.yml",
+        ".github/workflows/smoke-production.yml",
         ".github/actions/**"
       ],
       "groupName": "github-actions (deploy)",
