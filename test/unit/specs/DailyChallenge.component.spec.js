@@ -70,4 +70,47 @@ describe('DailyChallenge.vue', () => {
       expect(vm.newlyCollectedCount).toBe(1)
     })
   })
+
+  describe('クリア済みの画面で日付が変わる場合', () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 0, 31, 23, 59, 58) })
+      localStorage.setItem('dailyChallengeLastCompleted', '2026-01-31')
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it('should offer the next challenge exactly at midnight without starting it', async () => {
+      const { wrapper, vm } = mountChallenge()
+
+      jest.advanceTimersByTime(1000)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).toContain('今日のチャレンジクリア！')
+      expect(wrapper.text()).toContain('0:00:01')
+
+      jest.advanceTimersByTime(1000)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).not.toContain('今日のチャレンジクリア！')
+      expect(vm.questionList).toHaveLength(0)
+      expect(jest.getTimerCount()).toBe(0)
+
+      await wrapper.get('button').trigger('click')
+      expect(vm.challengeDate).toBe('2026-02-01')
+      expect(wrapper.text()).toContain('1 / 5')
+    })
+
+    it('should not start again when completed in another tab', async () => {
+      const { wrapper, vm } = mountChallenge()
+      jest.advanceTimersByTime(2000)
+      await wrapper.vm.$nextTick()
+
+      localStorage.setItem('dailyChallengeLastCompleted', '2026-02-01')
+      await wrapper.get('button').trigger('click')
+
+      expect(wrapper.text()).toContain('今日のチャレンジクリア！')
+      expect(vm.questionList).toHaveLength(0)
+      expect(jest.getTimerCount()).toBe(1)
+    })
+  })
 })
