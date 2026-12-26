@@ -1,8 +1,25 @@
 <template>
   <div class="daily-challenge-container">
+    <!-- クリア済みの画面を開いたまま日付が変わった場合 -->
+    <div
+      v-if="dateChanged"
+      class="text-center"
+    >
+      <h2 class="mb-4">
+        📅 あたらしいチャレンジがあります
+      </h2>
+      <button
+        type="button"
+        class="btn btn-lg btn-primary"
+        @click="openTodaysChallenge"
+      >
+        今日のチャレンジをはじめる
+      </button>
+    </div>
+
     <!-- 既にクリア済みの場合 -->
     <div
-      v-if="alreadyCompleted"
+      v-else-if="alreadyCompleted"
       class="row justify-content-center"
     >
       <div class="col-md-8">
@@ -185,8 +202,10 @@ export default {
   data () {
     return {
       alreadyCompleted: false,
+      // クリア済みの画面を開いたまま日付が変わり、今日の分が未完了になった状態
+      dateChanged: false,
       // 解答中に日付が変わっても、出題した日の分として記録する
-      challengeDate: getTodayDateString(),
+      challengeDate: '',
       currentQuestionIndex: 0,
       score: 0,
       newlyCollectedCount: 0,
@@ -210,12 +229,26 @@ export default {
     }
   },
   mounted () {
-    // 既にクリア済みかチェック
-    if (isTodaysChallengeCompleted()) {
-      this.alreadyCompleted = true
+    this.openTodaysChallenge()
+  },
+  beforeUnmount () {
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval)
+    }
+  },
+  methods: {
+    // ボタンを表示した後に別のタブで終えることがあるため、呼ばれるたびに完了済みかを確かめる
+    openTodaysChallenge () {
+      this.dateChanged = false
+      this.alreadyCompleted = isTodaysChallengeCompleted()
       this.currentStreak = getCurrentStreak()
-      this.startCountdown()
-    } else {
+      if (this.alreadyCompleted) {
+        this.startCountdown()
+        return
+      }
+
+      this.challengeDate = getTodayDateString()
+
       // 今日のチャレンジ用の5首を取得
       const todaysPoems = getTodaysChallengePoems(poems, this.challengeDate)
       this.questionList = todaysPoems.map((poem) => ({
@@ -232,16 +265,8 @@ export default {
         q.choices = _.shuffle([q.answer, ...dummies])
       })
 
-      this.currentStreak = getCurrentStreak()
       this.loadQuestion()
-    }
-  },
-  beforeUnmount () {
-    if (this.countdownInterval) {
-      clearInterval(this.countdownInterval)
-    }
-  },
-  methods: {
+    },
     async clickAnswer () {
       this.thinking = false
 
@@ -302,12 +327,19 @@ export default {
       return this.$store.dispatch('collection/addCollectedPoem', poemId)
     },
     startCountdown () {
-      this.updateCountdown()
       this.countdownInterval = setInterval(() => {
         this.updateCountdown()
       }, 1000)
+      // 日付が変わっていればタイマーを止めるため、登録した後に呼ぶ
+      this.updateCountdown()
     },
     updateCountdown () {
+      // 読み上げが操作なしに始まらないよう、出題はボタンが押されてから始める
+      if (!isTodaysChallengeCompleted()) {
+        clearInterval(this.countdownInterval)
+        this.dateChanged = true
+        return
+      }
       this.countdown = getTimeUntilNextChallenge()
     },
     clickSpeakToggle () {

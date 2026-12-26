@@ -104,3 +104,24 @@ test('デイリーチャレンジ: 解答中に日付が変わっても、出題
   await expect(page.getByText('1 / 5', { exact: true })).toBeVisible()
   await expect(page.getByText('4日連続')).toBeVisible()
 })
+
+test('デイリーチャレンジ: クリア済みの画面を開いたまま日付が変わると、翌日の分を始められる', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 31, 23, 59) })
+  await page.addInitScript(() => {
+    window.localStorage.setItem('dailyChallengeLastCompleted', '2026-01-31')
+    window.localStorage.setItem('dailyChallengeStreak', '3')
+  })
+
+  await page.goto('/daily-challenge', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByText('今日のチャレンジクリア！')).toBeVisible()
+
+  await page.clock.fastForward('02:00')
+  await page.getByRole('button', { name: '今日のチャレンジをはじめる' }).click()
+  for (let number = 1; number <= 5; number++) {
+    await expect(page.getByText(`${number} / 5`, { exact: true })).toBeVisible()
+    await answerQuestion(page, { correct: true })
+  }
+
+  // 2 月 1 日の分として記録され、1 月 31 日までの 3 日連続に加わる
+  await expect(page).toHaveURL(/\/daily-challenge-result\/5\/4\/3\/5$/)
+})
