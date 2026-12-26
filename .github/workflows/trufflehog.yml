@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -40,7 +40,7 @@ jobs:
 
       - name: Run TruffleHog (All Secrets, Push/PR)
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        uses: trufflesecurity/trufflehog@e63326d6545de8f425d93ce24078c6e68d83f70e # v3.99.3
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         # NOTE: このコミットSHA固定はアクション本体（ワークフロー実行ロジック）のみを対象と
         # する。version 入力を省略しているため、実際にスキャンを行う Docker イメージ
         # （ghcr.io/trufflesecurity/trufflehog）は latest タグのまま運用しており、
@@ -81,7 +81,7 @@ jobs:
       # した理由そのもの）。
       - name: Run TruffleHog (All Secrets, Schedule/Dispatch)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        uses: trufflesecurity/trufflehog@e63326d6545de8f425d93ce24078c6e68d83f70e # v3.99.3
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           extra_args: --exclude-detectors=GoogleGeminiAPIKey
 
@@ -93,7 +93,7 @@ jobs:
       # ため、この補完ステップで再び誤検知することはない。
       - name: Run TruffleHog (PR diff, all detectors)
         if: github.event_name == 'pull_request'
-        uses: trufflesecurity/trufflehog@e63326d6545de8f425d93ce24078c6e68d83f70e # v3.99.3
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}

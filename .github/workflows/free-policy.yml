@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   free-policy:
-    uses: genzouw/ci-workflows/.github/workflows/free-policy.yml@65e72b3ae76ada87217fcfedc17376ce5729b7c7 # v1.5.25
+    uses: genzouw/ci-workflows/.github/workflows/free-policy.yml@5b020416c06f96b9bc18b231cc7439a8182d479c # v1.6.3
     with:
       # enforce は既定の true。AGENTS.md 1 章の違反を検出した PR は job が失敗する。
       # 課金を伴わないと確認できた Secret 名・変数名だけを許可する (根拠は導入 PR の本文を参照)。
