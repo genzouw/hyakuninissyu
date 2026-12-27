@@ -403,6 +403,21 @@ export default {
   color: #721c24;
 }
 
+.option.choiced::after {
+  content: ' ×';
+  font-weight: bold;
+}
+
+.option.correct.choiced {
+  background: #d4edda;
+  border-color: #28a745;
+  color: #155724;
+}
+
+.option.correct.choiced::after {
+  content: ' ○';
+}
+
 .badge-lg {
   font-size: 1.2rem;
   padding: 8px 15px;
