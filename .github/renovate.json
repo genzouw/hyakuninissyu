@@ -247,9 +247,8 @@
     },
     {
       "description": [
-        "eslint / neostandard の major は止める。neostandard@0.13.0 が peer を eslint ^9 に固定し、",
-        "同梱の @stylistic/eslint-plugin@2.11.0 が eslint 10 でクラッシュする",
-        "(sourceCode.isSpaceBetweenTokens が削除された。クローズ済み PR #196)。"
+        "eslint / neostandard の major は止める。eslint 10 でこのリポジトリの lint が動くことを未確認のため。",
+        "neostandard 0.14 は peer で eslint 10 を許容するので、動作を確認できたら解除する。"
       ],
       "matchManagers": [
         "npm",
