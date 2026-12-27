@@ -1,3 +1,5 @@
+// jest.conf.js の Babel 設定からパス指定で読み込むファイル。fallow はこの参照を追えないため抑制する。
+// fallow-ignore-file unused-file
 /**
  * `import.meta.dirname` を CommonJS の `__dirname` へ置き換える Babel プラグイン。
  *
@@ -8,13 +10,7 @@
 module.exports = ({ types: t }) => ({
   visitor: {
     MemberExpression (path) {
-      const { object, property, computed } = path.node
-      if (
-        !computed &&
-        t.isMetaProperty(object) &&
-        object.meta.name === 'import' &&
-        property.name === 'dirname'
-      ) {
+      if (path.matchesPattern('import.meta.dirname')) {
         path.replaceWith(t.identifier('__dirname'))
       }
     },
