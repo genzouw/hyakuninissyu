@@ -97,7 +97,7 @@
     "postcss-url": "^10.1.4",
     "repomix": "1.19.0",
     "rimraf": "^6.0.0",
-    "secretlint": "13.1.0",
+    "secretlint": "15.1.0",
     "sitemap": "^9.0.1",
     "stylelint": "17.16.0",
     "stylelint-config-html": "2.0.0",
