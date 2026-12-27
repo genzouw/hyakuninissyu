@@ -8,6 +8,5 @@
     "mini-css-extract-plugin",
     "terser-webpack-plugin",
     "@markuplint/vue-parser",
-    "@secretlint/secretlint-rule-preset-recommend",
   ],
 }
