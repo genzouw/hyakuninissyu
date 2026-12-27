@@ -20,6 +20,7 @@ module.exports = {
         babelrc: false,
         configFile: false,
         presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+        plugins: [path.resolve(__dirname, 'babelPluginImportMetaDirname.js')],
       },
     ],
     // build/ 配下のビルドスクリプト (ESM) をテストから import するために変換する。
@@ -31,8 +32,9 @@ module.exports = {
   // nostics は vue-router 5.2.0 以降が依存する ESM 専用パッケージで、
   // vue-router の CJS ビルドから require されるため変換が必要。
   // @unhead/vue とその依存 (unhead, hookable) も ESM 専用のため許可する。
+  // sitemap は build/sitemap.mjs が使う ESM 専用パッケージ。
   transformIgnorePatterns: [
-    '/node_modules/(?!(bootstrap-vue-next|perfect-debounce|nostics|@unhead/vue|unhead|hookable)/)',
+    '/node_modules/(?!(bootstrap-vue-next|perfect-debounce|nostics|@unhead/vue|unhead|hookable|sitemap)/)',
   ],
   // Playwright の E2E (test/e2e) とビジュアルリグレッション (test/visual) は jest ではなく
   // `bun run test:e2e` / `bun run test:visual` で実行する。
