@@ -30,4 +30,4 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: genzouw/ci-workflows/.github/workflows/zizmor.yml@5b020416c06f96b9bc18b231cc7439a8182d479c # v1.6.3
+    uses: genzouw/ci-workflows/.github/workflows/zizmor.yml@e13344a8ab597894979c4c10697320e7c8719829 # v8.0.1
