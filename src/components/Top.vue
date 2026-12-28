@@ -92,7 +92,12 @@
     <hr>
 
     <div class="row justify-content-center">
-      <div class="col-auto text-center">
+      <!-- 列幅を画像に依存させると、読み込み前の画像の高さが 0 になり、戻る操作でスクロール位置を復元できない。
+           824px は画像の幅 800px と列の左右の余白の合計 -->
+      <div
+        class="col-12 text-center"
+        style="max-width: 824px"
+      >
         <img
           src="@/assets/hyakunin_issyu.png"
           class="img-fluid w-75 mx-auto d-block"
