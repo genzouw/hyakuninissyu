@@ -318,6 +318,19 @@
       ],
       "groupName": "github-actions (deploy)",
       "automerge": false
+    },
+    {
+      "description": [
+        "playwright グループは自動マージしない。",
+        "mcr.microsoft.com のイメージは公開日時が取れず minimumReleaseAge を待たないため、",
+        "新版の公開直後はイメージだけの PR になる。版の一致検査は必須チェックではないので、不一致のままマージされうる。",
+        "上の automerge のルールより後に置き、そちらを上書きする。"
+      ],
+      "matchPackageNames": [
+        "@playwright/test",
+        "mcr.microsoft.com/playwright"
+      ],
+      "automerge": false
     }
   ]
 }
