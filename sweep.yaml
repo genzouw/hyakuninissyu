@@ -16,7 +16,7 @@ language: '日本語'
 # Repository specific rules
 rules:
   - 'Vue 3 の Options API または Composables を使用してください。'
-  - 'パッケージマネージャーには npm ではなく必ず bun (>=1.0.0) を使用してください。依存関係の追加は `bun add` を想定してください。'
+  - 'パッケージマネージャーには npm ではなく必ず bun (>=1.4.0) を使用してください。依存関係の追加は `bun add` を想定してください。'
   - 'UI のスタイリングには Bootstrap 5 のユーティリティクラス（ms-3, pe-2 など）を使用してください。Bootstrap 4 のクラスは使用禁止です。'
   - 'すべての外部リンク (<a> タグ) には必ず `target="_blank"` と `rel="noopener noreferrer"` を設定してセキュリティを確保してください。'
   - 'フロントエンドのテストには Jest と @vue/test-utils を使用し、可能な限り shallowMount を使用してください。DOM操作には wrapper.find() などのライブラリ専用メソッドを使用し、ネイティブDOMメソッドは避けてください。'

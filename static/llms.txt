@@ -11,7 +11,7 @@ This file provides context about the project for AI assistants and LLMs, formatt
 ## 技術スタック (Technical Stack)
 - **フロントエンド**: Vue 3 (Options API & Composables), Vue Router, Vuex 4
 - **UIフレームワーク**: Bootstrap 5 (Bootswatch Yeti), bootstrap-vue-next
-- **ランタイム / パッケージマネージャ**: Bun (>= 1.0.0)
+- **ランタイム / パッケージマネージャ**: Bun (>= 1.4.0)
 - **テスト**: Jest, @vue/test-utils
 
 ## AIコンテキストファイル (Context Files)
