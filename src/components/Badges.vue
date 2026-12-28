@@ -130,7 +130,7 @@
     <b-modal
       v-model="showModal"
       :title="selectedBadge ? selectedBadge.name : ''"
-      hide-footer
+      no-footer
       centered
     >
       <div

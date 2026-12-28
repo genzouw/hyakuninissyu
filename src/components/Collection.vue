@@ -127,7 +127,7 @@
       v-model="showModal"
       :title="selectedPoem ? `第${selectedPoem.id}首` : ''"
       size="lg"
-      hide-footer
+      no-footer
     >
       <div
         v-if="selectedPoem"
