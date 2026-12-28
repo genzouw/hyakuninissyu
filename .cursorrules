@@ -24,7 +24,7 @@
 A modern Vue.js 3 application for exploring and learning the Hyakunin Isshu.
 
 ## Core Technologies
-- **Runtime & Package Manager:** Bun (>=1.0.0). **Do not use npm.**
+- **Runtime & Package Manager:** Bun (>=1.4.0). **Do not use npm.**
 - **Frontend Framework:** Vue 3, Vuex 4, Vue Router.
 - **Styling:** Bootstrap 5 (Bootswatch Yeti), bootstrap-vue-next.
 - **Testing:** Jest, `@vue/test-utils` (use `shallowMount` and mock global properties).
