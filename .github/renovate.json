@@ -149,7 +149,8 @@
       "description": [
         "@playwright/test と、ビジュアルリグレッションの撮影に使う公式コンテナイメージは同じ版で上げる。",
         "片方だけ上がると visual-regression.yml の版の一致検査で失敗する (#616)。",
-        "github-actions グループより後に置き、container.image をこちらのグループへ移す。"
+        "github-actions グループより後に置き、container.image をこちらのグループへ移す。",
+        "package.json の @playwright/test は ^ を付けずに固定する。^ だと範囲内の更新が検出されず、イメージだけが上がることがある。"
       ],
       "matchPackageNames": [
         "@playwright/test",
