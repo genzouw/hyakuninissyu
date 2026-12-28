@@ -18,7 +18,7 @@ This project provides an interactive and user-friendly interface to browse, read
 
 Ensure you have the following installed on your local machine:
 
-- **Bun**: `>=1.0.0`（Node.js/npm の代替）
+- **Bun**: `>=1.4.0`（Node.js/npm の代替）
 
 ## Installation & Setup
 
