@@ -12,9 +12,11 @@
       </router-link>
     </b-navbar>
 
-    <div class="container-fluid">
-      <router-view />
-    </div>
+    <main>
+      <div class="container-fluid">
+        <router-view />
+      </div>
+    </main>
 
     <footer
       class="page-footer font-small fixed-bottom bg-light text-dark justify-content-center"
