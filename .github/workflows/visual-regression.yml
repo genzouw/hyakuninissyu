@@ -75,10 +75,11 @@ jobs:
       - name: Build
         run: bun run build
 
-      # 既定 (missing) は基準画像が無いルートだけ撮って失敗にする。差分があれば失敗し、差分画像はレポートに出る
+      # 既定 (default) は基準画像が無いルートだけ撮って失敗にする。missing は撮って成功扱いになるため使わない。
+      # 差分があれば失敗し、差分画像はレポートに出る
       - name: Run visual regression
         env:
-          UPDATE_SNAPSHOTS: ${{ inputs.update-snapshots && 'changed' || 'missing' }}
+          UPDATE_SNAPSHOTS: ${{ inputs.update-snapshots && 'changed' || 'default' }}
         run: bun x playwright test --config playwright.visual.config.js --update-snapshots="${UPDATE_SNAPSHOTS}"
 
       - name: Upload Playwright report
