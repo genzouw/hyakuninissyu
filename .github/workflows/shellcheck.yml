@@ -8,11 +8,15 @@ on:
     branches: [main, master]
     paths:
       - '**/*.sh'
+      - '.husky/**'
+      - '.github/actions/**'
       - '.github/workflows/shellcheck.yml'
   pull_request:
     branches: ['**']
     paths:
       - '**/*.sh'
+      - '.husky/**'
+      - '.github/actions/**'
       - '.github/workflows/shellcheck.yml'
 
 concurrency:
