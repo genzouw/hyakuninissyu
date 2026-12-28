@@ -122,10 +122,24 @@ export function markTodaysChallengeCompleted (challengeDate) {
 }
 
 /**
- * 現在のストリークを取得
- * @returns {number} ストリーク日数（保存値が非負の整数として読めなければ 0）
+ * 出題日の前日の日付文字列を取得
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ * @returns {string} 前日の日付（YYYY-MM-DD形式）
  */
-export function getCurrentStreak () {
+function getPreviousDateString (challengeDate) {
+  const previousDate = ymdToDate(challengeDate)
+  previousDate.setDate(previousDate.getDate() - 1)
+  return dateToYMD(previousDate)
+}
+
+/**
+ * 出題日の時点で続いているストリークを取得
+ * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
+ * @returns {number} ストリーク日数（前日以降の完了記録が無いか、保存値が非負の整数として読めなければ 0）
+ */
+export function getCurrentStreak (challengeDate) {
+  // 保存値は次に解き終えるまで更新されないため、途切れているかを完了日で確かめる
+  if (!isCompletedSince(getPreviousDateString(challengeDate))) return 0
   const streak = parseInt(getStorage().getItem('dailyChallengeStreak'), 10)
   // NaN や負の値は、結果 URL が受け付けず 404 画面になるため 0 にする
   return Number.isSafeInteger(streak) && streak >= 0 ? streak : 0
@@ -138,7 +152,7 @@ export function getCurrentStreak () {
  */
 export function updateStreak (isSuccess, challengeDate) {
   const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
-  const currentStreak = getCurrentStreak()
+  const currentStreak = getCurrentStreak(challengeDate)
 
   if (!isSuccess) {
     // 失敗したらストリークリセット
@@ -146,12 +160,7 @@ export function updateStreak (isSuccess, challengeDate) {
     return
   }
 
-  // 出題日の前日を計算
-  const previousDate = ymdToDate(challengeDate)
-  previousDate.setDate(previousDate.getDate() - 1)
-  const previousDateString = dateToYMD(previousDate)
-
-  if (lastCompletedDate === previousDateString) {
+  if (lastCompletedDate === getPreviousDateString(challengeDate)) {
     // 連続達成
     getStorage().setItem('dailyChallengeStreak', String(currentStreak + 1))
   } else if (isCompletedSince(challengeDate)) {
