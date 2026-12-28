@@ -268,6 +268,23 @@
     },
     {
       "description": [
+        "typescript は typescript-eslint の peer (<6.1.0) の範囲に留める。",
+        "範囲外の 7 に上げると、eslint-plugin-jest が読み込む @typescript-eslint/eslint-plugin が例外を投げ、",
+        "ESLint が起動しない (PR #733)。",
+        "major だけを止めると 6.1 への minor 更新が自動マージの対象になるため、版の範囲で止める。",
+        "typescript-eslint の安定版の peer が広がったら、この範囲も合わせて広げる (Issue #746)。"
+      ],
+      "matchManagers": [
+        "npm",
+        "bun"
+      ],
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": [
         "markuplint スタックの major は止める。v5 はグループ化だけでは追従できない破壊的変更で、",
         ".markuplintrc の移行 (extends を markuplint:recommended-vue へ、@markuplint/vue-spec を specs に指定、",
         "invalid-attr / attr-duplication / required-element の改名対応) が別途必要になる。",
