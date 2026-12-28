@@ -13,10 +13,13 @@ describe('dailyChallenge utilities', () => {
     ['0', 0],
     ['12', 12]
   ])('should read stored streak %s as %i', (stored, expected) => {
+    const today = getTodayDateString()
+    window.localStorage.setItem('dailyChallengeLastCompleted', today)
     window.localStorage.setItem('dailyChallengeStreak', stored)
 
-    expect(getCurrentStreak()).toBe(expected)
+    expect(getCurrentStreak(today)).toBe(expected)
 
+    window.localStorage.removeItem('dailyChallengeLastCompleted')
     window.localStorage.removeItem('dailyChallengeStreak')
   })
 

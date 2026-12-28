@@ -241,13 +241,13 @@ export default {
     openTodaysChallenge () {
       this.dateChanged = false
       this.alreadyCompleted = isTodaysChallengeCompleted()
-      this.currentStreak = getCurrentStreak()
       if (this.alreadyCompleted) {
         this.startCountdown()
         return
       }
 
       this.challengeDate = getTodayDateString()
+      this.currentStreak = getCurrentStreak(this.challengeDate)
 
       // 今日のチャレンジ用の5首を取得
       const todaysPoems = getTodaysChallengePoems(poems, this.challengeDate)
@@ -304,7 +304,7 @@ export default {
           markTodaysChallengeCompleted(this.challengeDate)
         }
 
-        const newStreak = getCurrentStreak()
+        const newStreak = getCurrentStreak(this.challengeDate)
         this.$router.push({
           name: 'DailyChallengeResult',
           params: {
