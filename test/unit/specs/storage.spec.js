@@ -49,17 +49,17 @@ describe('デイリーチャレンジの記録', () => {
   })
 
   it('連続で成功すると日数が増え、失敗すると 0 に戻る', () => {
-    expect(getCurrentStreak()).toBe(0)
+    expect(getCurrentStreak(getTodayDateString())).toBe(0)
     updateStreak(true, getTodayDateString())
     markTodaysChallengeCompleted(getTodayDateString())
-    expect(getCurrentStreak()).toBe(1)
+    expect(getCurrentStreak(getTodayDateString())).toBe(1)
 
     jest.setSystemTime(new Date(2026, 0, 2, 12))
     updateStreak(true, getTodayDateString())
-    expect(getCurrentStreak()).toBe(2)
+    expect(getCurrentStreak(getTodayDateString())).toBe(2)
 
     updateStreak(false, getTodayDateString())
-    expect(getCurrentStreak()).toBe(0)
+    expect(getCurrentStreak(getTodayDateString())).toBe(0)
   })
 
   it.each([
@@ -73,7 +73,7 @@ describe('デイリーチャレンジの記録', () => {
     updateStreak(true, '2025-12-30')
     markTodaysChallengeCompleted('2025-12-30')
 
-    expect(getCurrentStreak()).toBe(5)
+    expect(getCurrentStreak('2025-12-30')).toBe(5)
     expect(window.localStorage.getItem('dailyChallengeLastCompleted')).toBe(lastCompleted)
   })
 
@@ -84,7 +84,7 @@ describe('デイリーチャレンジの記録', () => {
     updateStreak(true, '2026-01-01')
     markTodaysChallengeCompleted('2026-01-01')
 
-    expect(getCurrentStreak()).toBe(1)
+    expect(getCurrentStreak('2026-01-01')).toBe(1)
     expect(isTodaysChallengeCompleted()).toBe(true)
   })
 
@@ -95,7 +95,7 @@ describe('デイリーチャレンジの記録', () => {
     updateStreak(true, '2025-12-30')
     markTodaysChallengeCompleted('2025-12-30')
 
-    expect(getCurrentStreak()).toBe(1)
+    expect(getCurrentStreak('2025-12-30')).toBe(1)
     expect(window.localStorage.getItem('dailyChallengeLastCompleted')).toBe('2025-12-30')
   })
 })

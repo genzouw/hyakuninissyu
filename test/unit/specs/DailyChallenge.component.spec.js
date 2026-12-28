@@ -113,4 +113,34 @@ describe('DailyChallenge.vue', () => {
       expect(jest.getTimerCount()).toBe(1)
     })
   })
+
+  describe('連続日数の表示', () => {
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 2, 1, 12, 0, 0) })
+      localStorage.setItem('dailyChallengeStreak', '7')
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it.each([
+      ['前日', '2026-02-28', 5, 7, 8],
+      ['前日', '2026-02-28', 4, 7, 0],
+      ['前々日', '2026-02-27', 5, 0, 1],
+      ['前々日', '2026-02-27', 4, 0, 0],
+    ])('should show the streak when last completed on %s (%s) with score %i', async (_label, lastCompleted, score, shown, next) => {
+      localStorage.setItem('dailyChallengeLastCompleted', lastCompleted)
+      const { wrapper, vm } = mountChallenge()
+      await vm.$nextTick()
+      expect(wrapper.text()).toContain(`🔥 ${shown}日連続`)
+
+      vm.currentQuestionIndex = 4
+      vm.score = score
+      vm.clickNext()
+      expect(vm.$router.push).toHaveBeenCalledWith(expect.objectContaining({
+        params: expect.objectContaining({ streak: next, previousStreak: shown }),
+      }))
+    })
+  })
 })
