@@ -33,8 +33,10 @@ module.exports = {
   // vue-router の CJS ビルドから require されるため変換が必要。
   // @unhead/vue とその依存 (unhead, hookable) も ESM 専用のため許可する。
   // sitemap は build/sitemap.mjs が使う ESM 専用パッケージ。
+  // @vueuse と ohash は bootstrap-vue-next とその依存 (reka-ui) が使う ESM 専用パッケージ。
+  // 別のパッケージ配下へ入れ子で入った場合 (reka-ui/node_modules/@vueuse など) も変換する。
   transformIgnorePatterns: [
-    '/node_modules/(?!(bootstrap-vue-next|perfect-debounce|nostics|@unhead/vue|unhead|hookable|sitemap)/)',
+    '/node_modules/(?!(.+/node_modules/)?(bootstrap-vue-next|perfect-debounce|nostics|@unhead/vue|unhead|hookable|sitemap|@vueuse/[^/]+|ohash)/)',
   ],
   // Playwright の E2E (test/e2e) とビジュアルリグレッション (test/visual) は jest ではなく
   // `bun run test:e2e` / `bun run test:visual` で実行する。
