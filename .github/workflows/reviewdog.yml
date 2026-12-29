@@ -92,8 +92,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          bun x stylelint --cache --cache-strategy content "src/**/*.vue" \
-            | reviewdog -f=stylelint -name="stylelint" -reporter=github-pr-review -fail-level=any
+          # stylelint は指摘を標準エラーに出すため、標準出力にまとめて reviewdog に渡す。
+          # 差分外の指摘や stylelint 自体のエラーはコメントにならないので、-tee でログにも残す。
+          bun x stylelint --cache --cache-strategy content "src/**/*.vue" 2>&1 \
+            | reviewdog -tee -f=stylelint -name="stylelint" -reporter=github-pr-review -fail-level=any
 
   textlint:
     name: Textlint による自動コードレビュー
