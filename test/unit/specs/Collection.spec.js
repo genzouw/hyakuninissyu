@@ -103,7 +103,7 @@ describe('Collection.vue', () => {
 
   it('should show poem detail when Enter key is pressed on poem card', async () => {
     const wrapper = shallowMountCollection()
-    await wrapper.find('.poem-card').trigger('keyup.enter')
+    await wrapper.find('.poem-card').trigger('keydown.enter')
     expect(wrapper.vm.showModal).toBe(true)
   })
 

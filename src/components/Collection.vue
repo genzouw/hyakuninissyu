@@ -80,7 +80,7 @@
           role="button"
           tabindex="0"
           @click="showPoemDetail(poem)"
-          @keyup.enter="showPoemDetail(poem)"
+          @keydown.enter="showPoemDetail(poem)"
           @keydown.space="preventSpaceScroll"
           @keyup.space="showPoemDetail(poem)"
         >
