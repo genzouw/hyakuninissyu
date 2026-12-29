@@ -134,9 +134,27 @@ jobs:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          set -o pipefail
-          bun x textlint --cache -f checkstyle "**/*.md" \
-            | reviewdog -f=checkstyle -name="textlint" -reporter=github-pr-review -fail-on-error || true
+          set -euo pipefail
+
+          textlint_xml="$(mktemp)"
+
+          # textlint は文章の指摘でも設定の読み込み失敗でも 1 で終了するため、終了コードだけでは
+          # 実行エラーを見分けられない。出力を一時ファイルへ退避し、内容で判定する。
+          textlint_exit=0
+          bun x textlint --cache -f checkstyle "**/*.md" > "${textlint_xml}" || textlint_exit=$?
+
+          # 出力が checkstyle の XML でない場合は textlint 自体の実行エラーとみなし、ジョブへ伝播させる。
+          if ! grep -qF '</checkstyle>' "${textlint_xml}"; then
+            echo "::error::textlint の実行に失敗しました (exit code: ${textlint_exit})"
+            cat "${textlint_xml}"
+            exit 1
+          fi
+
+          # 文章の指摘は PR へのコメントで知らせるだけにし、ジョブは失敗させない。
+          # reviewdog の実行エラー・API エラーはジョブへ伝播させる。
+          # ただしコメント投稿の 403・404 は、reviewdog がログ出力に切り替えて成功扱いにする。
+          reviewdog -f=checkstyle -name="textlint" -reporter=github-pr-review -fail-level=none \
+            < "${textlint_xml}"
 
   markuplint:
     name: Markuplint による自動コードレビュー
@@ -187,7 +205,8 @@ jobs:
 
           # markuplint の filePath は絶対パスのため、reviewdog が PR の差分と突き合わせられるよう
           # リポジトリルートからの相対パスへ変換する。
-          # reviewdog の実行エラー・API エラーはそのままジョブへ伝播させる。
+          # reviewdog の実行エラー・API エラーはジョブへ伝播させる。
+          # ただしコメント投稿の 403・404 は、reviewdog がログ出力に切り替えて成功扱いにする。
           jq -r --arg root "${GITHUB_WORKSPACE}/" \
             '.[] | "\(.filePath | ltrimstr($root)):\(.line):\(.col): \(.message) (\(.ruleId))"' \
             "${markuplint_json}" \
