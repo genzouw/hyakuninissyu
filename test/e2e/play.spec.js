@@ -125,3 +125,30 @@ test('デイリーチャレンジ: クリア済みの画面を開いたまま日
   // 2 月 1 日の分として記録され、1 月 31 日までの 3 日連続に加わる
   await expect(page).toHaveURL(/\/daily-challenge-result\/5\/4\/3\/5$/)
 })
+
+test('AI対戦: 正解した直後のスコアに解き終えた問題数が表示され、全問を終えると結果画面へ進む', async ({ page }) => {
+  const errors = collectErrors(page)
+  // カウントダウンと AI の回答はタイマーで進む。AI が先に答えないよう時計を止め、テストから進める
+  await page.clock.install({ time: new Date('2026-01-15T12:00:00+09:00') })
+  await page.goto('/ai-battle', { waitUntil: 'domcontentloaded' })
+  await page.clock.pauseAt(new Date('2026-01-15T13:00:00+09:00'))
+  await page.getByRole('button', { name: '対戦開始！' }).click()
+
+  for (let number = 1; number <= 10; number++) {
+    await expect(page.getByText(`問題 ${number} / 10`)).toBeVisible()
+    await page.clock.runFor(3000)
+    const question = await page.locator('.question-text').textContent()
+    const poem = poems.find((p) => p.question === question.trim())
+    expect(poem, `問題文に一致する歌がある: ${question}`).toBeDefined()
+
+    await page.locator('.choice-btn').filter({ hasText: poem.answer }).click()
+    await expect(page.getByText('あなたが先に正解！')).toBeVisible()
+    await expect(page.getByText(`${number} / ${number}`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`0 / ${number}`, { exact: true })).toBeVisible()
+    await page.clock.runFor(2000)
+  }
+
+  await expect(page).toHaveURL(/\/ai-battle-result\/10\/0\/10\/normal$/)
+  await expect(page.getByRole('heading', { name: 'あなたの勝ち！' })).toBeVisible()
+  expect(errors).toEqual([])
+})

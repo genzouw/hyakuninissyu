@@ -129,6 +129,30 @@ describe('AIBattle.vue', () => {
     })
   })
 
+  describe('カウントダウン中の読み上げの切り替え', () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+      jest.restoreAllMocks()
+    })
+
+    it('should read the question only after the countdown', async () => {
+      const speak = jest.spyOn(global.speechSynthesis, 'speak')
+      const { vm } = setup()
+      vm.startGame()
+
+      vm.clickSpeakToggle()
+      expect(vm.enableSpeak).toBe(true)
+      expect(speak).not.toHaveBeenCalled()
+
+      await jest.advanceTimersByTimeAsync(3000)
+      expect(speak).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('難易度の説明', () => {
     it.each([
       ['easy', 'やさしい'],
