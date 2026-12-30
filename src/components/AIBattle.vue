@@ -136,7 +136,7 @@
                   👤 あなた
                 </h3>
                 <p class="h2">
-                  {{ playerScore }} / {{ currentQuestionIndex }}
+                  {{ playerScore }} / {{ finishedQuestionCount }}
                 </p>
               </div>
             </div>
@@ -148,7 +148,7 @@
                   🤖 AI
                 </h3>
                 <p class="h2">
-                  {{ aiScore }} / {{ currentQuestionIndex }}
+                  {{ aiScore }} / {{ finishedQuestionCount }}
                 </p>
                 <div
                   v-if="aiWrong"
@@ -332,6 +332,11 @@ export default {
     // （回答は 1 問につき 1 回。誤答後の総当たりを防ぐ）
     choicesDisabled () {
       return !this.canAnswer || this.playerAnswerTime !== null
+    },
+    // 得点は正解した時点で増え、currentQuestionIndex は次の問題へ進むときに増える。
+    // 結果を表示している間は、解き終えたばかりの問題を分母に含める
+    finishedQuestionCount () {
+      return this.currentQuestionIndex + (this.roundFinished ? 1 : 0)
     },
     aiAccuracy () {
       return AI_ACCURACY[this.difficulty] || 0.75
@@ -573,6 +578,8 @@ export default {
     },
     clickSpeakToggle () {
       this.toggleSpeak()
+      // カウントダウン中は上の句を表示していないため、読み上げもしない
+      if (this.countdown > 0) return
       this.speakQuestionIfEnabled()
     },
     finishGame () {
