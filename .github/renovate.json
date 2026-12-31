@@ -327,7 +327,8 @@
         "デプロイのジョブは本番へ書き込む認証情報を受け取るため、人が内容を確かめてからマージする (genzouw/dotfiles#2397)。",
         "上の automerge のルールより後に置き、そちらを上書きする。",
         "ほかのワークフローの更新まで人のマージ待ちにならないよう、グループを分ける。",
-        "人のマージを待つ間に main が進むたびに rebase すると、再レビューと通知が繰り返されるため、rebase はコンフリクトしたときだけにする (genzouw/dotfiles#2465)。"
+        "人のマージを待つ間に main が進むたびに rebase すると、再レビューと通知が繰り返されるため、rebase はコンフリクトしたときだけにする (genzouw/dotfiles#2465)。",
+        "main に追従させるときは Update branch ではなく PR 本文の rebase/retry のチェックボックスを使う (Update branch を押すと Renovate は編集済みとみなして更新をやめる)。"
       ],
       "matchManagers": [
         "github-actions"
