@@ -326,7 +326,8 @@
         "本番デプロイのジョブとその検査で使う Action の更新は自動マージしない。",
         "デプロイのジョブは本番へ書き込む認証情報を受け取るため、人が内容を確かめてからマージする (genzouw/dotfiles#2397)。",
         "上の automerge のルールより後に置き、そちらを上書きする。",
-        "ほかのワークフローの更新まで人のマージ待ちにならないよう、グループを分ける。"
+        "ほかのワークフローの更新まで人のマージ待ちにならないよう、グループを分ける。",
+        "人のマージを待つ間に main が進むたびに rebase すると、再レビューと通知が繰り返されるため、rebase はコンフリクトしたときだけにする (genzouw/dotfiles#2465)。"
       ],
       "matchManagers": [
         "github-actions"
@@ -337,7 +338,8 @@
         ".github/actions/**"
       ],
       "groupName": "github-actions (deploy)",
-      "automerge": false
+      "automerge": false,
+      "rebaseWhen": "conflicted"
     },
     {
       "description": [
