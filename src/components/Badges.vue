@@ -175,7 +175,7 @@ import {
   BProgressBar,
 } from 'bootstrap-vue-next'
 import { badgeJudges } from '../utils/badgeJudges'
-import { getStorage } from '../utils/storage'
+import { getStorage, readItem, saveItem } from '../utils/storage'
 import { sanitizeIds } from '../utils/sanitizeIds'
 import { badges, rarityColors, rarityLabels } from '../data/badges'
 
@@ -237,7 +237,7 @@ export default {
       event.preventDefault()
     },
     loadUnlockedBadges () {
-      const saved = getStorage().getItem('unlockedBadgeIds')
+      const saved = readItem('unlockedBadgeIds')
       if (saved) {
         try {
           const parsed = JSON.parse(saved)
@@ -249,12 +249,7 @@ export default {
           }
           this.unlockedBadgeIds = ids
           if (JSON.stringify(ids) !== JSON.stringify(parsed)) {
-            // 書き込みの失敗をパースの失敗として扱うと、正しい記録まで削除してしまうため分ける
-            try {
-              getStorage().setItem('unlockedBadgeIds', JSON.stringify(ids))
-            } catch (e) {
-              console.error('Failed to write unlockedBadgeIds to localStorage:', e)
-            }
+            saveItem('unlockedBadgeIds', JSON.stringify(ids))
           }
         } catch (e) {
           console.error('Failed to parse unlockedBadgeIds from localStorage:', e)
@@ -278,7 +273,7 @@ export default {
     unlockBadge (badgeId) {
       if (!this.unlockedBadgeIds.includes(badgeId)) {
         this.unlockedBadgeIds.push(badgeId)
-        getStorage().setItem('unlockedBadgeIds', JSON.stringify(this.unlockedBadgeIds))
+        saveItem('unlockedBadgeIds', JSON.stringify(this.unlockedBadgeIds))
       }
     }
   }

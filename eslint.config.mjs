@@ -9,6 +9,13 @@ import pluginJest from 'eslint-plugin-jest'
 import pluginPlaywright from 'eslint-plugin-playwright'
 import pluginVueScopedCss from 'eslint-plugin-vue-scoped-css'
 
+// setItem() は保存容量の不足などで例外になり、後続の処理が止まる。
+// getItem() では、書き込めずにメモリへ残した値を読めない
+const rawStorageAccess = {
+  selector: 'CallExpression[callee.property.name=/^(getItem|setItem)$/]',
+  message: '書き込みの失敗に備えて、src/utils/storage.js の readItem()・saveItem() を使ってください。',
+}
+
 export default [
   {
     ignores: [
@@ -110,7 +117,17 @@ export default [
           selector: 'CallExpression[callee.property.name="play"]',
           message: 'play() の Promise は拒否や未決着になります。src/utils/playSound.js の playSound() を使ってください。',
         },
+        rawStorageAccess,
       ],
+    },
+  },
+  {
+    // 同じルールの設定は後のものが前のものを置き換えるため、.vue の分は上の no-restricted-syntax に足す。
+    // persistence.js は差し替え可能な storage へ書き、writeToStorage() で例外を受けている
+    files: ['src/**/*.js'],
+    ignores: ['src/utils/storage.js', 'src/store/plugins/persistence.js'],
+    rules: {
+      'no-restricted-syntax': ['error', rawStorageAccess],
     },
   },
   {
@@ -120,7 +137,7 @@ export default [
       'no-restricted-globals': ['error', {
         globals: [{
           name: 'localStorage',
-          message: 'localStorage は参照しただけで例外になる環境があるため、src/utils/storage.js の getStorage() を使ってください。',
+          message: 'localStorage は参照しただけで例外になる環境があるため、src/utils/storage.js の readItem()・saveItem() を使ってください。',
         }],
         checkGlobalObject: true,
         globalObjects: ['global'],

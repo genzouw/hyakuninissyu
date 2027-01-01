@@ -1,4 +1,4 @@
-import { getStorage } from '../../../src/utils/storage'
+import { getStorage, readItem, saveItem } from '../../../src/utils/storage'
 import {
   getCurrentStreak,
   isTodaysChallengeCompleted,
@@ -97,5 +97,51 @@ describe('デイリーチャレンジの記録', () => {
 
     expect(getCurrentStreak('2025-12-30')).toBe(1)
     expect(window.localStorage.getItem('dailyChallengeLastCompleted')).toBe('2025-12-30')
+  })
+})
+
+describe('書き込みに失敗する localStorage', () => {
+  let setItem
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    setItem = jest.spyOn(window.Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    })
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+    delete window.Sentry
+    // メモリに残した値を次のテストへ持ち越さない
+    saveItem('key', '')
+    window.localStorage.clear()
+  })
+
+  it('例外にせず、書き込めなかった値を読み出せる', () => {
+    expect(() => saveItem('key', 'new')).not.toThrow()
+
+    expect(readItem('key')).toBe('new')
+    expect(window.localStorage.getItem('key')).toBeNull()
+    expect(console.error).toHaveBeenCalledTimes(1)
+  })
+
+  it('失敗を Sentry へ送る', () => {
+    window.Sentry = { captureException: jest.fn() }
+
+    saveItem('key', 'new')
+
+    expect(window.Sentry.captureException).toHaveBeenCalledWith(expect.objectContaining({ name: 'QuotaExceededError' }))
+  })
+
+  it('書き込めるようになったら、localStorage の値を読む', () => {
+    saveItem('key', 'old')
+    setItem.mockRestore()
+
+    saveItem('key', 'new')
+    window.localStorage.setItem('key', 'other tab')
+
+    expect(readItem('key')).toBe('other tab')
   })
 })
