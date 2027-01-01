@@ -2,7 +2,7 @@
  * デイリーチャレンジのユーティリティ関数
  */
 
-import { getStorage } from './storage'
+import { readItem, saveItem } from './storage'
 
 /**
  * Dateオブジェクトを YYYY-MM-DD 形式の文字列に変換
@@ -93,7 +93,7 @@ export function getTodaysChallengePoems (allPoems, challengeDate) {
  */
 export function isTodaysChallengeCompleted () {
   const todayString = getTodayDateString()
-  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
+  const lastCompletedDate = readItem('dailyChallengeLastCompleted')
   return lastCompletedDate === todayString
 }
 
@@ -104,7 +104,7 @@ export function isTodaysChallengeCompleted () {
  * @returns {boolean} 完了していればtrue
  */
 function isCompletedSince (challengeDate) {
-  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
+  const lastCompletedDate = readItem('dailyChallengeLastCompleted')
   // 範囲の比較を通った値は null でないので、暦日の検証は最後に行う
   return lastCompletedDate >= challengeDate &&
     lastCompletedDate <= getTodayDateString() &&
@@ -118,7 +118,7 @@ function isCompletedSince (challengeDate) {
 export function markTodaysChallengeCompleted (challengeDate) {
   // 完了日を過去へ戻さない
   if (isCompletedSince(challengeDate)) return
-  getStorage().setItem('dailyChallengeLastCompleted', challengeDate)
+  saveItem('dailyChallengeLastCompleted', challengeDate)
 }
 
 /**
@@ -140,7 +140,7 @@ function getPreviousDateString (challengeDate) {
 export function getCurrentStreak (challengeDate) {
   // 保存値は次に解き終えるまで更新されないため、途切れているかを完了日で確かめる
   if (!isCompletedSince(getPreviousDateString(challengeDate))) return 0
-  const streak = parseInt(getStorage().getItem('dailyChallengeStreak'), 10)
+  const streak = parseInt(readItem('dailyChallengeStreak'), 10)
   // NaN や負の値は、結果 URL が受け付けず 404 画面になるため 0 にする
   return Number.isSafeInteger(streak) && streak >= 0 ? streak : 0
 }
@@ -151,23 +151,23 @@ export function getCurrentStreak (challengeDate) {
  * @param {string} challengeDate - 出題日（YYYY-MM-DD形式）
  */
 export function updateStreak (isSuccess, challengeDate) {
-  const lastCompletedDate = getStorage().getItem('dailyChallengeLastCompleted')
+  const lastCompletedDate = readItem('dailyChallengeLastCompleted')
   const currentStreak = getCurrentStreak(challengeDate)
 
   if (!isSuccess) {
     // 失敗したらストリークリセット
-    getStorage().setItem('dailyChallengeStreak', '0')
+    saveItem('dailyChallengeStreak', '0')
     return
   }
 
   if (lastCompletedDate === getPreviousDateString(challengeDate)) {
     // 連続達成
-    getStorage().setItem('dailyChallengeStreak', String(currentStreak + 1))
+    saveItem('dailyChallengeStreak', String(currentStreak + 1))
   } else if (isCompletedSince(challengeDate)) {
     // 出題日以降の分を既に完了済み（ストリークは変更なし）
   } else {
     // 連続ではない（新規スタート）
-    getStorage().setItem('dailyChallengeStreak', '1')
+    saveItem('dailyChallengeStreak', '1')
   }
 }
 

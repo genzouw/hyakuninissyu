@@ -8,6 +8,7 @@ import { badges } from '@/data/badges'
 import { badgeJudges } from '@/utils/badgeJudges'
 import poems from '@/data/poems'
 import collectionModule from '@/store/modules/collection'
+import { saveItem } from '@/utils/storage'
 
 // localStorage mock
 const localStorageMock = {
@@ -42,6 +43,8 @@ describe('Badges.vue', () => {
     // mockClear() は呼び出し履歴しか消さず、mockImplementation() で差し替えた実装が後続のテストに残る。
     // getItem は実装を差し替えるテストがあるため、mockReset() で実装まで初期化する。
     localStorageMock.getItem.mockReset()
+    // 書き込みに失敗したテストの値がメモリに残るため、書き込みを成功させて消す
+    saveItem('unlockedBadgeIds', '')
     localStorageMock.setItem.mockClear()
     localStorageMock.removeItem.mockClear()
   })
