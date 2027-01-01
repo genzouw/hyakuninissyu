@@ -135,6 +135,16 @@ describe('書き込みに失敗する localStorage', () => {
     expect(window.Sentry.captureException).toHaveBeenCalledWith(expect.objectContaining({ name: 'QuotaExceededError' }))
   })
 
+  it('localStorage を参照できない環境でも、保存した値を読み出せる', () => {
+    jest.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Access is denied for this document.', 'SecurityError')
+    })
+
+    saveItem('key', 'new')
+
+    expect(readItem('key')).toBe('new')
+  })
+
   it('書き込めるようになったら、localStorage の値を読む', () => {
     saveItem('key', 'old')
     setItem.mockRestore()
