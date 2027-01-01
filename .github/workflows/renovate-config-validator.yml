@@ -24,4 +24,4 @@ permissions:
 
 jobs:
   renovate-config-validator:
-    uses: genzouw/ci-workflows/.github/workflows/renovate-config-validator.yml@4952dbea9f75171bfab24277d8d9cf7a3826c5fe # v9.0.12
+    uses: genzouw/ci-workflows/.github/workflows/renovate-config-validator.yml@7abc8087dd2f92522a409e1634c1abe3a8846805 # v9.0.13
